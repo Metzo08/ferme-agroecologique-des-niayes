@@ -6,24 +6,41 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import Lightbox from './components/Lightbox';
+import ErrorBoundary from './components/ErrorBoundary';
 
-// Code-splitting : chaque page est chargée à la demande (chunk séparé).
-const Home = lazy(() => import('./pages/Home'));
-const Nursery = lazy(() => import('./pages/Nursery'));
-const Camping = lazy(() => import('./pages/Camping'));
-const Farms = lazy(() => import('./pages/Farms'));
-const Shop = lazy(() => import('./pages/Shop'));
-const Services = lazy(() => import('./pages/Services'));
-const Trainings = lazy(() => import('./pages/Trainings'));
-const Admin = lazy(() => import('./pages/Admin'));
-const Cart = lazy(() => import('./pages/Cart'));
-const Pisciculture = lazy(() => import('./pages/Pisciculture'));
-const Apiculture = lazy(() => import('./pages/Apiculture'));
-const Transformation = lazy(() => import('./pages/Transformation'));
-const Partnership = lazy(() => import('./pages/Partnership'));
-const NotFound = lazy(() => import('./pages/NotFound'));
-const MyAccount = lazy(() => import('./pages/MyAccount'));
-const Legal = lazy(() => import('./pages/Legal'));
+// Code-splitting avec reprise sur erreur : après un déploiement, le cache du
+// navigateur peut référencer un chunk renommé (404) → page blanche. On recharge
+// automatiquement une fois pour récupérer le nouveau index.html.
+const lazyRetry = (importer, cacheKey) =>
+  lazy(async () => {
+    try {
+      return await importer();
+    } catch (err) {
+      const key = `ferme_chunk_reload_${cacheKey}`;
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+      }
+      throw err;
+    }
+  });
+
+const Home = lazyRetry(() => import('./pages/Home'), 'home');
+const Nursery = lazyRetry(() => import('./pages/Nursery'), 'nursery');
+const Camping = lazyRetry(() => import('./pages/Camping'), 'camping');
+const Farms = lazyRetry(() => import('./pages/Farms'), 'farms');
+const Shop = lazyRetry(() => import('./pages/Shop'), 'shop');
+const Services = lazyRetry(() => import('./pages/Services'), 'services');
+const Trainings = lazyRetry(() => import('./pages/Trainings'), 'trainings');
+const Admin = lazyRetry(() => import('./pages/Admin'), 'admin');
+const Cart = lazyRetry(() => import('./pages/Cart'), 'cart');
+const Pisciculture = lazyRetry(() => import('./pages/Pisciculture'), 'pisciculture');
+const Apiculture = lazyRetry(() => import('./pages/Apiculture'), 'apiculture');
+const Transformation = lazyRetry(() => import('./pages/Transformation'), 'transformation');
+const Partnership = lazyRetry(() => import('./pages/Partnership'), 'partenariat');
+const NotFound = lazyRetry(() => import('./pages/NotFound'), 'notfound');
+const MyAccount = lazyRetry(() => import('./pages/MyAccount'), 'myaccount');
+const Legal = lazyRetry(() => import('./pages/Legal'), 'legal');
 
 function App() {
   const [lightboxImg, setLightboxImg] = useState(null);
@@ -55,25 +72,27 @@ function App() {
           <Navbar />
           <main style={{ flex: 1 }}>
             <Suspense fallback={<div className="section container" style={{ minHeight: '50vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>Chargement…</div>}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/farms" element={<Farms />} />
-              <Route path="/nursery" element={<Nursery />} />
-              <Route path="/shop" element={<Shop />} />
-              <Route path="/camping" element={<Camping />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/trainings" element={<Trainings />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/pisciculture" element={<Pisciculture />} />
-              <Route path="/apiculture" element={<Apiculture />} />
-              <Route path="/transformation" element={<Transformation />} />
-              <Route path="/partenariat" element={<Partnership />} />
-              <Route path="/mon-compte" element={<MyAccount />} />
-              <Route path="/mentions-legales" element={<Legal doc="mentions" />} />
-              <Route path="/cgv" element={<Legal doc="cgv" />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <ErrorBoundary>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/farms" element={<Farms />} />
+                <Route path="/nursery" element={<Nursery />} />
+                <Route path="/shop" element={<Shop />} />
+                <Route path="/camping" element={<Camping />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/trainings" element={<Trainings />} />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="/cart" element={<Cart />} />
+                <Route path="/pisciculture" element={<Pisciculture />} />
+                <Route path="/apiculture" element={<Apiculture />} />
+                <Route path="/transformation" element={<Transformation />} />
+                <Route path="/partenariat" element={<Partnership />} />
+                <Route path="/mon-compte" element={<MyAccount />} />
+                <Route path="/mentions-legales" element={<Legal doc="mentions" />} />
+                <Route path="/cgv" element={<Legal doc="cgv" />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </ErrorBoundary>
             </Suspense>
           </main>
           <Footer />
