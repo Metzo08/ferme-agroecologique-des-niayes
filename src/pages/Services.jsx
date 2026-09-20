@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
 import { AppContext } from '../context/AppContext';
 import { Wrench, Leaf, Settings, Send, CheckCircle, ArrowRight } from 'lucide-react';
 
@@ -54,79 +55,69 @@ const Services = () => {
     name: '', phone: '', email: '', serviceType: 'amenagement', description: ''
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [activeService, setActiveService] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    submitDevisRequest(formData);
-    setIsSubmitted(true);
-    setTimeout(() => {
-      setIsSubmitted(false);
-      setFormData({ name: '', phone: '', email: '', serviceType: 'amenagement', description: '' });
-    }, 5000);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setErrorMessage('');
+    try {
+      // Le serveur enregistre la demande : visible ensuite dans l'espace admin.
+      const devis = await submitDevisRequest(formData);
+      setIsSubmitted(true);
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setFormData({ name: '', phone: '', email: '', serviceType: 'amenagement', description: '' });
+      }, 8000);
+      return devis;
+    } catch (err) {
+      setErrorMessage(err.message || "L'envoi a échoué. Merci de réessayer.");
+      setTimeout(() => setErrorMessage(''), 10000);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div>
       <SEO title="Aménagements & Services" description="Services d’aménagement d’espaces verts, paysagisme, création de jardins écologiques et agroforesterie pour particuliers et professionnels." keywords="aménagement espace vert Sénégal, paysagiste, création jardin, agroforesterie" />
 
-      {/* ── Hero ── */}
-      <section style={{
-        position: 'relative',
-        minHeight: '480px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '60px 20px',
-        color: 'white',
-        overflow: 'hidden',
-        backgroundImage: 'url("/images/whatsapp_image_2026_05_27_at_19.12.44.webp")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}>
-        <div style={{
-          position: 'absolute', inset: 0,
-          background: 'linear-gradient(135deg, rgba(21,101,192,0.82) 0%, rgba(27,94,32,0.65) 55%, rgba(0,0,0,0.5) 100%)',
-          zIndex: 0
-        }} />
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '820px', textShadow: '0 2px 14px rgba(0,0,0,0.5)' }}>
-          <span style={{
-            display: 'inline-block', backgroundColor: '#1565C0', color: 'white',
-            borderRadius: '999px', padding: '7px 22px', fontSize: '0.95rem',
-            fontWeight: 700, marginBottom: '22px', letterSpacing: '0.5px',
-            boxShadow: '0 4px 14px rgba(0,0,0,0.3)'
-          }}>🔧 Aménagements & conseils</span>
-          <h1 style={{ color: 'white', marginBottom: '18px', fontSize: 'clamp(2.5rem, 5.5vw, 4.2rem)', lineHeight: 1.1 }}>
-            Services techniques
-          </h1>
-          <p style={{ margin: '0 auto 32px', fontSize: '1.2rem', color: 'rgba(255,255,255,0.92)', maxWidth: '680px', lineHeight: 1.75 }}>
-            Au-delà de la production, nous accompagnons les particuliers, entreprises et collectivités dans la réalisation de leurs projets écologiques.
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            {[
-              { value: '3', label: 'Services' },
-              { value: '48h', label: 'Délai de réponse' },
-              { value: '100%', label: 'Écologique' },
-              { value: '2', label: 'Sites' },
-            ].map((s, i) => (
-              <div key={i} style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.55)',
-                backdropFilter: 'blur(12px)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                borderRadius: '14px',
-                padding: '12px 24px',
-                textAlign: 'center',
-                minWidth: '100px',
-                boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.25)'
-              }}>
-                <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1 }}>{s.value}</div>
-                <div style={{ fontSize: '0.78rem', color: '#E2E8F0', fontWeight: 600, marginTop: '6px', letterSpacing: '0.5px' }}>{s.label}</div>
-              </div>
-            ))}
-          </div>
+      {/* ── Hero modifiable via le CMS (Admin → Contenus du site) ── */}
+      <PageHero
+        cle="services.hero"
+        defaut={{
+          badge: '🔧 Aménagements & conseils',
+          title: 'Services techniques',
+          subtitle: "Au-delà de la production, nous accompagnons les particuliers, entreprises et collectivités dans la réalisation de leurs projets écologiques.",
+          image: '/images/whatsapp_image_2026_05_27_at_19.12.44.webp',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          {[
+            { value: '3', label: 'Services' },
+            { value: '48h', label: 'Délai de réponse' },
+            { value: '100%', label: 'Écologique' },
+            { value: '2', label: 'Sites' },
+          ].map((s, i) => (
+            <div key={i} style={{
+              backgroundColor: 'rgba(15, 23, 42, 0.55)',
+              backdropFilter: 'blur(12px)',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              borderRadius: '14px',
+              padding: '12px 24px',
+              textAlign: 'center',
+              minWidth: '100px',
+              boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.25)'
+            }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1 }}>{s.value}</div>
+              <div style={{ fontSize: '0.78rem', color: '#E2E8F0', fontWeight: 600, marginTop: '6px', letterSpacing: '0.5px' }}>{s.label}</div>
+            </div>
+          ))}
         </div>
-      </section>
+      </PageHero>
 
       {/* ── Nos 3 services (cartes image) ── */}
       <section style={{ backgroundColor: 'var(--bg-sand)', padding: '80px 0' }}>
@@ -227,6 +218,11 @@ const Services = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit}>
+                  {errorMessage && (
+                    <div className="animate-slide" style={{ backgroundColor: '#FDECEA', border: '1px solid #D32F2F', color: '#D32F2F', padding: '14px 18px', borderRadius: 'var(--radius-sm)', marginBottom: '24px', textAlign: 'center' }}>
+                      {errorMessage}
+                    </div>
+                  )}
                   <div className="grid-2" style={{ gap: '20px' }}>
                     <div className="form-group">
                       <label className="form-label">Nom complet / entreprise</label>
@@ -265,13 +261,13 @@ const Services = () => {
                     ></textarea>
                   </div>
 
-                  <button type="submit" className="btn" style={{
+                  <button type="submit" className="btn" disabled={isSubmitting} style={{
                     backgroundColor: '#1565C0', color: 'white', width: '100%',
                     display: 'flex', justifyContent: 'center', gap: '10px',
                     padding: '16px', fontSize: '1.1rem', borderRadius: '12px',
-                    boxShadow: '0 8px 24px rgba(21,101,192,0.35)'
+                    boxShadow: '0 8px 24px rgba(21,101,192,0.35)', opacity: isSubmitting ? 0.7 : 1, cursor: isSubmitting ? 'wait' : 'pointer'
                   }}>
-                    <Send size={20} /> Envoyer la demande
+                    <Send size={20} /> {isSubmitting ? 'Envoi en cours…' : 'Envoyer la demande'}
                   </button>
                 </form>
               )}

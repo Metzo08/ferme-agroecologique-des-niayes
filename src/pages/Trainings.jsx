@@ -2,7 +2,7 @@ import React, { useContext, useState } from 'react';
 import SEO from '../components/SEO';
 import { AppContext } from '../context/AppContext';
 import { 
-  GraduationCap, Calendar, Clock, MapPin, CheckCircle, 
+  GraduationCap, Calendar, Clock, MapPin, CheckCircle, AlertCircle,
   ChevronLeft, ChevronRight, Users, ArrowRight, BookOpen, Star
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -22,6 +22,8 @@ const Trainings = () => {
   const [registrationForm, setRegistrationForm] = useState({ name: '', phone: '', email: '' });
   const [showPayment, setShowPayment] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
 
   // Galerie de photos thématiques formations
@@ -51,55 +53,57 @@ const Trainings = () => {
     setShowPayment(true);
   };
 
-  const handlePaymentSuccess = () => {
-    enrollInTraining(registrationForm, selectedTraining.id, 'full');
-    setShowPayment(false);
-    setSelectedTraining(null);
-    setRegistrationForm({ name: '', phone: '', email: '' });
-    setSuccessMessage(`Félicitations ${registrationForm.name} ! Votre inscription à la formation est confirmée.`);
-    setTimeout(() => setSuccessMessage(''), 6000);
+  const handlePaymentSuccess = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      // Le serveur décrémente les places et refuse une session complète (409).
+      const inscription = await enrollInTraining(registrationForm, selectedTraining.id, 'full');
+      const participant = registrationForm.name;
+      const trainingTitle = selectedTraining.title;
+      setShowPayment(false);
+      setSelectedTraining(null);
+      setRegistrationForm({ name: '', phone: '', email: '' });
+      setErrorMessage('');
+      setSuccessMessage(
+        `Félicitations ${participant} ! Votre inscription #${inscription.id} à « ${trainingTitle} » est enregistrée (statut : en attente de paiement).`
+      );
+      setTimeout(() => setSuccessMessage(''), 12000);
+    } catch (err) {
+      setShowPayment(false);
+      setErrorMessage(err.message || "L'inscription a échoué. Merci de réessayer.");
+      setTimeout(() => setErrorMessage(''), 12000);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
       <SEO title="Formations Pratiques" description="Participez à nos formations en permaculture, gestion de pépinière, greffage et irrigation solaire. Apprenez l’agroécologie." keywords="formation permaculture Sénégal, formation agricole, greffage, irrigation solaire" />
 
-      {/* ─── HERO SECTION ─── */}
-      <section style={{
-        position: 'relative',
-        height: '55vh',
-        minHeight: '420px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '20px',
-        color: 'white',
-        backgroundImage: 'url("/images/training.jpg")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}>
-        <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: 'linear-gradient(135deg, rgba(230, 81, 0, 0.82) 0%, rgba(27, 94, 32, 0.65) 100%)', zIndex: 0 }}></div>
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '860px', textShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
-          <span className="badge" style={{ backgroundColor: 'var(--accent)', color: 'white', marginBottom: '20px', fontSize: '0.9rem', padding: '7px 20px', letterSpacing: '1px', display: 'inline-block' }}>
-            Partage de savoirs
-          </span>
-          <h1 style={{ color: 'white', marginBottom: '20px', fontSize: 'clamp(2.5rem, 5.5vw, 4.5rem)', lineHeight: 1.1 }}>
-            Formations Pratiques
-          </h1>
-          <p style={{ margin: '0 auto', fontSize: '1.2rem', color: '#FFE0B2', maxWidth: '700px', lineHeight: 1.7 }}>
-            Apprenez les techniques de l'agroécologie directement sur le terrain. Des formations conçues pour les débutants curieux comme pour les professionnels.
-          </p>
-          <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a href="#catalogue-formations" className="btn btn-accent" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <GraduationCap size={18} /> Voir les formations
-            </a>
-            <Link to="/services" className="btn" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', border: '1px solid white', color: 'white', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              Demander une formation
-            </Link>
-          </div>
+      {/* ─── HERO SECTION (contenu modifiable via le CMS) ─── */}
+      <PageHero
+        cle="trainings.hero"
+        style={{ height: '55vh', minHeight: '420px', padding: '20px' }}
+        overlay="linear-gradient(135deg, rgba(230, 81, 0, 0.82) 0%, rgba(27, 94, 32, 0.65) 100%)"
+        defaut={{
+          badge: 'Partage de savoirs',
+          title: 'Formations Pratiques',
+          subtitle: "Apprenez les techniques de l'agroécologie directement sur le terrain. Des formations conçues pour les débutants curieux comme pour les professionnels.",
+          image: '/images/training.jpg',
+        }}
+        badgeStyle={{ backgroundColor: 'var(--accent)', marginBottom: '20px', fontSize: '0.9rem', padding: '7px 20px', letterSpacing: '1px' }}
+      >
+        <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <a href="#catalogue-formations" className="btn btn-accent" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <GraduationCap size={18} /> Voir les formations
+          </a>
+          <Link to="/services" className="btn" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', border: '1px solid white', color: 'white', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            Demander une formation
+          </Link>
         </div>
-      </section>
+      </PageHero>
 
       <div className="container" style={{ marginTop: '60px' }}>
 
@@ -192,6 +196,14 @@ const Trainings = () => {
           <div className="animate-slide" style={{ backgroundColor: '#E8F5E9', border: '2px solid var(--primary)', padding: '24px', borderRadius: 'var(--radius-md)', textAlign: 'center', marginBottom: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <CheckCircle size={48} color="var(--primary)" style={{ marginBottom: '16px' }} />
             <h3 style={{ color: 'var(--primary)', margin: 0 }}>{successMessage}</h3>
+          </div>
+        )}
+
+        {/* ─── MESSAGE D'ERREUR (session complète, serveur indisponible…) ─── */}
+        {errorMessage && (
+          <div className="animate-slide" style={{ backgroundColor: '#FDECEA', border: '2px solid #D32F2F', padding: '24px', borderRadius: 'var(--radius-md)', textAlign: 'center', marginBottom: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <AlertCircle size={48} color="#D32F2F" style={{ marginBottom: '16px' }} />
+            <h3 style={{ color: '#D32F2F', margin: 0 }}>{errorMessage}</h3>
           </div>
         )}
 
@@ -306,7 +318,7 @@ const Trainings = () => {
           isOpen={showPayment}
           amount={selectedTraining ? selectedTraining.price : 0}
           onClose={() => setShowPayment(false)}
-          onSuccess={handlePaymentSuccess}
+          onConfirm={handlePaymentSuccess}
         />
 
         {/* ─── CTA FINAL ─── */}

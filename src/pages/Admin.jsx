@@ -1,20 +1,23 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { AppContext } from '../context/AppContext';
 import { loginAdmin, checkAdminToken, setAdminToken } from '../services/api';
+import { CMS_CONTENT } from '../data/cmsContent';
 import { 
   LayoutDashboard, Users, ShoppingBag, Tent, BookOpen, PlusCircle, 
   CheckCircle, Image, Globe, Tag, Heart, Droplets, Sun, Sparkles, RefreshCw, Upload, LogIn, LogOut,
-  Edit, Trash2, Truck, Sliders, X, Download
+  Edit, Trash2, Truck, Sliders, X, Download, Film
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const Admin = () => {
   const { 
     plants, equipment, trainings, campingSpots,
-    campingReservations, trainingInscriptions, shopOrders, visitorCount,
+    campingReservations, trainingInscriptions, devisRequests, partenariatRequests, shopOrders, visitorCount,
     adminAddPlant, adminAddEquipment, adminAddTraining, adminAddCampingSpot,
     adminUpdatePlant, adminUpdateEquipment, adminUpdateTraining, adminUpdateCampingSpot,
-    adminDeletePlant, adminDeleteEquipment, adminDeleteTraining, adminDeleteCampingSpot
+    adminDeletePlant, adminDeleteEquipment, adminDeleteTraining, adminDeleteCampingSpot,
+    loadAdminData,
+    siteContent, getContent, loadSiteContent, adminUpdateContent
   } = useContext(AppContext);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -22,6 +25,18 @@ const Admin = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [adminDataLoading, setAdminDataLoading] = useState(false);
+
+  // Session expirée détectée côté contexte → retour à l'écran de connexion
+  useEffect(() => {
+    const onExpired = () => {
+      setIsLoggedIn(false);
+      setActionError('Votre session a expiré. Merci de vous reconnecter.');
+    };
+    window.addEventListener('ferme:admin-session-expired', onExpired);
+    return () => window.removeEventListener('ferme:admin-session-expired', onExpired);
+  }, []);
 
   // Vérifie automatiquement si une session admin existe déjà (token serveur)
   useEffect(() => {
@@ -31,6 +46,13 @@ const Admin = () => {
     };
     restore();
   }, []);
+
+  // Charge commandes / réservations / inscriptions / devis dès que l'admin est connecté
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    setAdminDataLoading(true);
+    loadAdminData().finally(() => setAdminDataLoading(false));
+  }, [isLoggedIn, loadAdminData]);
 
   // Onglet actif : 'dashboard', 'manage', 'product', 'training', 'camping'
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -50,6 +72,97 @@ const Admin = () => {
   const [equipFileKey, setEquipFileKey] = useState(0);
   const [trainingFileKey, setTrainingFileKey] = useState(0);
   const [campingFileKey, setCampingFileKey] = useState(0);
+
+  // ── Onglet « Contenus du site » (CMS : textes, images, vidéos) ──
+  const [contentCle, setContentCle] = useState(CMS_CONTENT[0].cle);
+  const [contentForm, setContentForm] = useState({});   // champs édités du contenu courant
+  const [contentJson, setContentJson] = useState('');   // éditeur JSON (clés non-hero)
+  const [contentUploadMethod, setContentUploadMethod] = useState('url');
+  const [contentImageFileKey, setContentImageFileKey] = useState(0);
+  const [contentVideoFileKey, setContentVideoFileKey] = useState(0);
+
+  const currentContentDef = CMS_CONTENT.find((c) => c.cle === contentCle) || CMS_CONTENT[0];
+
+  // Pré-remplit le formulaire avec la valeur enregistrée (ou les valeurs par défaut)
+  const fillContent = (cle) => {
+    const def = CMS_CONTENT.find((c) => c.cle === cle) || CMS_CONTENT[0];
+    const saved = siteContent[def.cle] || {};
+    setContentForm({ ...def.defaut, ...saved });
+    setContentJson(JSON.stringify(saved, null, 2));
+  };
+
+  const handleContentKeyChange = (cle) => {
+    setContentCle(cle);
+    setContentUploadMethod('url');
+    fillContent(cle);
+  };
+
+  const handleContentField = (field, value) => {
+    setContentForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  // Image locale → Base64 compressé (même logique que les formulaires produit)
+  const handleContentImageFile = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new window.Image();
+      img.onload = () => {
+        const MAX_SIZE = 1600;
+        let width = img.width;
+        let height = img.height;
+        if (width > MAX_SIZE || height > MAX_SIZE) {
+          const ratio = Math.min(MAX_SIZE / width, MAX_SIZE / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.78);
+        handleContentField('image', compressed);
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Vidéo locale → Data URL (taille limitée : le stockage JSONB et les requêtes HTTP ne supportent pas de gros fichiers)
+  const MAX_VIDEO_SIZE = 8 * 1024 * 1024; // 8 Mo
+  const handleContentVideoFile = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > MAX_VIDEO_SIZE) {
+      setActionError('Vidéo trop lourde (max 8 Mo). Utilisez un lien externe (YouTube, Google Drive, CDN…) dans le champ URL.');
+      setTimeout(() => setActionError(''), 12000);
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => handleContentField('video', event.target.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleContentSave = (e) => {
+    e.preventDefault();
+    const isHero = currentContentDef.type === 'hero';
+    const valeur = isHero
+      ? {
+          badge: contentForm.badge || '',
+          title: contentForm.title || '',
+          subtitle: contentForm.subtitle || '',
+          image: contentForm.image || '',
+          video: contentForm.video || '',
+        }
+      : JSON.parse(contentJson || '{}');
+    runAdminAction(
+      () => adminUpdateContent(currentContentDef.cle, valeur),
+      `Contenu « ${currentContentDef.label} » mis à jour ! (visible par tous les visiteurs)`
+    );
+  };
+
 
   // États des formulaires
   const [plantForm, setPlantForm] = useState({
@@ -114,8 +227,27 @@ const Admin = () => {
   // Calcul du chiffre d'affaires réel
   const totalVentes = shopOrders.reduce((acc, order) => acc + (order.total || 0), 0);
 
+  // Les dates PostgreSQL (type DATE) arrivent en ISO complet : on n'affiche que la date.
+  const formatDateOnly = (value) => {
+    if (!value) return '—';
+    const str = String(value);
+    return str.length >= 10 ? str.slice(0, 10) : str;
+  };
+
+  const paymentBadge = (statut) => {
+    const s = String(statut || 'Inconnu');
+    const isPaid = s === 'Payé' || s === 'Total';
+    const color = isPaid ? '#2E7D32' : (s === 'Acompte' ? '#E65100' : '#B71C1C');
+    const bg = isPaid ? '#E8F5E9' : (s === 'Acompte' ? '#FFF3E0' : '#FDECEA');
+    return (
+      <span style={{ backgroundColor: bg, color, padding: '4px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700 }}>
+        {s}
+      </span>
+    );
+  };
+
   const stats = [
-    { label: 'Visiteurs (aujourd\'hui)', value: (visitorCount || 1).toString(), icon: <Users size={24} color="#1565C0" />, bg: '#E3F2FD' },
+    { label: 'Visiteurs (aujourd\'hui)', value: visitorCount == null ? '—' : String(visitorCount), icon: <Users size={24} color="#1565C0" />, bg: '#E3F2FD' },
     { label: 'Ventes e-commerce', value: `${totalVentes.toLocaleString('fr-FR')} F`, icon: <ShoppingBag size={24} color="var(--primary)" />, bg: 'var(--primary-light)' },
     { label: 'Réservations camping', value: campingReservations.length.toString(), icon: <Tent size={24} color="var(--accent)" />, bg: 'var(--accent-light)' },
     { label: 'Inscrits formations', value: trainingInscriptions.length.toString(), icon: <BookOpen size={24} color="#E65100" />, bg: '#FFF3E0' },
@@ -187,87 +319,118 @@ const Admin = () => {
   };
 
   // Soumission des formulaires
+  // Toutes les écritures sont attendues : en cas d'échec (session expirée, serveur
+  // injoignable), on affiche l'erreur au lieu d'une fausse confirmation.
+  const runAdminAction = async (action, successMessage) => {
+    setActionError('');
+    try {
+      await action();
+      triggerSuccess(successMessage);
+      return true;
+    } catch (err) {
+      setActionError(err.message || "L'opération a échoué. Merci de réessayer.");
+      setTimeout(() => setActionError(''), 12000);
+      return false;
+    }
+  };
+
   const handleAddPlant = (e) => {
     e.preventDefault();
-    adminAddPlant({
-      name: plantForm.name,
-      category: plantForm.category,
-      price: parseFloat(plantForm.price) || 0,
-      stock: parseInt(plantForm.stock) || 0,
-      transportCost: parseFloat(plantForm.transportCost) || 0,
-      location: plantForm.location,
-      soil: plantForm.soil || 'Sableux et riche',
-      water: plantForm.water,
-      sun: plantForm.sun,
-      image: plantForm.image || '/images/garden.jpg',
-      description: plantForm.description,
-      tips: plantForm.tips || 'Arrosage régulier et maintien de l\'humidité.'
+    const plantName = plantForm.name;
+    runAdminAction(
+      () => adminAddPlant({
+        name: plantForm.name,
+        category: plantForm.category,
+        price: parseFloat(plantForm.price) || 0,
+        stock: parseInt(plantForm.stock) || 0,
+        transportCost: parseFloat(plantForm.transportCost) || 0,
+        location: plantForm.location,
+        soil: plantForm.soil || 'Sableux et riche',
+        water: plantForm.water,
+        sun: plantForm.sun,
+        image: plantForm.image || '/images/garden.jpg',
+        description: plantForm.description,
+        tips: plantForm.tips || 'Arrosage régulier et maintien de l\'humidité.'
+      }),
+      `La plante "${plantName}" a été ajoutée au catalogue pépinière !`
+    ).then(() => {
+      setPlantForm({
+        name: '', category: 'Aromatique & Médicinale', price: '', stock: '', transportCost: '', location: 'both',
+        soil: '', water: 'moyen', sun: 'plein-soleil', image: '', description: '', tips: ''
+      });
+      setPlantFileKey(prev => prev + 1);
     });
-    triggerSuccess(`La plante "${plantForm.name}" a été ajoutée au catalogue pépinière !`);
-    setPlantForm({
-      name: '', category: 'Aromatique & Médicinale', price: '', stock: '', transportCost: '', location: 'both',
-      soil: '', water: 'moyen', sun: 'plein-soleil', image: '', description: '', tips: ''
-    });
-    setPlantFileKey(prev => prev + 1);
   };
 
   const handleAddEquipment = (e) => {
     e.preventDefault();
-    adminAddEquipment({
-      name: equipForm.name,
-      category: equipForm.category,
-      price: parseFloat(equipForm.price) || 0,
-      stock: parseInt(equipForm.stock) || 0,
-      transportCost: parseFloat(equipForm.transportCost) || 0,
-      location: equipForm.location,
-      image: equipForm.image || '/images/irrigation.jpg',
-      description: equipForm.description,
-      specs: equipForm.specs || '100% naturel et fabriqué localement.'
+    const equipName = equipForm.name;
+    runAdminAction(
+      () => adminAddEquipment({
+        name: equipForm.name,
+        category: equipForm.category,
+        price: parseFloat(equipForm.price) || 0,
+        stock: parseInt(equipForm.stock) || 0,
+        transportCost: parseFloat(equipForm.transportCost) || 0,
+        location: equipForm.location,
+        image: equipForm.image || '/images/irrigation.jpg',
+        description: equipForm.description,
+        specs: equipForm.specs || '100% naturel et fabriqué localement.'
+      }),
+      `Le matériel/produit "${equipName}" a été ajouté à la boutique !`
+    ).then(() => {
+      setEquipForm({
+        name: '', category: 'Matériel Agricole', price: '', stock: '', transportCost: '', location: 'both',
+        image: '', description: '', specs: ''
+      });
+      setEquipFileKey(prev => prev + 1);
     });
-    triggerSuccess(`Le matériel/produit "${equipForm.name}" a été ajouté à la boutique !`);
-    setEquipForm({
-      name: '', category: 'Matériel Agricole', price: '', stock: '', transportCost: '', location: 'both',
-      image: '', description: '', specs: ''
-    });
-    setEquipFileKey(prev => prev + 1);
   };
 
   const handleAddTraining = (e) => {
     e.preventDefault();
-    adminAddTraining({
-      title: trainingForm.title,
-      location: trainingForm.location,
-      duration: trainingForm.duration,
-      date: trainingForm.date,
-      price: parseFloat(trainingForm.price) || 0,
-      availablePlaces: parseInt(trainingForm.availablePlaces) || 0,
-      image: trainingForm.image || '/images/training.jpg',
-      description: trainingForm.description
+    const trainingTitle = trainingForm.title;
+    runAdminAction(
+      () => adminAddTraining({
+        title: trainingForm.title,
+        location: trainingForm.location,
+        duration: trainingForm.duration,
+        date: trainingForm.date,
+        price: parseFloat(trainingForm.price) || 0,
+        availablePlaces: parseInt(trainingForm.availablePlaces) || 0,
+        image: trainingForm.image || '/images/training.jpg',
+        description: trainingForm.description
+      }),
+      `La formation "${trainingTitle}" a été ajoutée avec succès !`
+    ).then(() => {
+      setTrainingForm({
+        title: '', location: 'Mboro (Khondio)', duration: '2 jours (samedi - dimanche)', date: '',
+        price: '', availablePlaces: '', image: '', description: ''
+      });
+      setTrainingFileKey(prev => prev + 1);
     });
-    triggerSuccess(`La formation "${trainingForm.title}" a été ajoutée avec succès !`);
-    setTrainingForm({
-      title: '', location: 'Mboro (Khondio)', duration: '2 jours (samedi - dimanche)', date: '',
-      price: '', availablePlaces: '', image: '', description: ''
-    });
-    setTrainingFileKey(prev => prev + 1);
   };
 
   const handleAddCamping = (e) => {
     e.preventDefault();
-    adminAddCampingSpot({
-      name: campingForm.name,
-      type: campingForm.type,
-      price: parseFloat(campingForm.price) || 0,
-      capacity: parseInt(campingForm.capacity) || 0,
-      location: campingForm.location,
-      image: campingForm.image || '/images/camping.webp',
-      description: campingForm.description
+    const campingName = campingForm.name;
+    runAdminAction(
+      () => adminAddCampingSpot({
+        name: campingForm.name,
+        type: campingForm.type,
+        price: parseFloat(campingForm.price) || 0,
+        capacity: parseInt(campingForm.capacity) || 0,
+        location: campingForm.location,
+        image: campingForm.image || '/images/camping.webp',
+        description: campingForm.description
+      }),
+      `L'hébergement "${campingName}" a été ajouté au camping !`
+    ).then(() => {
+      setCampingForm({
+        name: '', type: 'Nu', price: '', capacity: '', location: 'Mboro', image: '', description: ''
+      });
+      setCampingFileKey(prev => prev + 1);
     });
-    triggerSuccess(`L'hébergement "${campingForm.name}" a été ajouté au camping !`);
-    setCampingForm({
-      name: '', type: 'Nu', price: '', capacity: '', location: 'Mboro', image: '', description: ''
-    });
-    setCampingFileKey(prev => prev + 1);
   };
 
   // Enregistrer les modifications d'un article édité
@@ -275,31 +438,33 @@ const Admin = () => {
     e.preventDefault();
     if (!editingItem) return;
     const { item, type } = editingItem;
-    if (type === 'plant') {
-      adminUpdatePlant(item.id, item);
-      triggerSuccess(`La plante "${item.name}" a été mise à jour !`);
-    } else if (type === 'equip') {
-      adminUpdateEquipment(item.id, item);
-      triggerSuccess(`L'équipement "${item.name}" a été mis à jour !`);
-    } else if (type === 'training') {
-      adminUpdateTraining(item.id, item);
-      triggerSuccess(`La formation "${item.title}" a été mise à jour !`);
-    } else if (type === 'camping') {
-      adminUpdateCampingSpot(item.id, item);
-      triggerSuccess(`L'emplacement "${item.name}" a été mis à jour !`);
-    }
-    setEditingItem(null);
+    const messages = {
+      plant: `La plante "${item.name}" a été mise à jour !`,
+      equip: `L'équipement "${item.name}" a été mis à jour !`,
+      training: `La formation "${item.title}" a été mise à jour !`,
+      camping: `L'emplacement "${item.name}" a été mis à jour !`,
+    };
+    const updates = {
+      plant: () => adminUpdatePlant(item.id, item),
+      equip: () => adminUpdateEquipment(item.id, item),
+      training: () => adminUpdateTraining(item.id, item),
+      camping: () => adminUpdateCampingSpot(item.id, item),
+    };
+    runAdminAction(updates[type], messages[type]).then((ok) => {
+      if (ok) setEditingItem(null);
+    });
   };
 
   // Supprimer un article
   const handleDeleteItem = (id, name, type) => {
-    if (window.confirm(`Êtes-vous sûr de vouloir supprimer "${name}" ?`)) {
-      if (type === 'plant') adminDeletePlant(id);
-      else if (type === 'equip') adminDeleteEquipment(id);
-      else if (type === 'training') adminDeleteTraining(id);
-      else if (type === 'camping') adminDeleteCampingSpot(id);
-      triggerSuccess(`L'article "${name}" a été supprimé avec succès.`);
-    }
+    if (!window.confirm(`Êtes-vous sûr de vouloir supprimer "${name}" ?`)) return;
+    const deleters = {
+      plant: () => adminDeletePlant(id),
+      equip: () => adminDeleteEquipment(id),
+      training: () => adminDeleteTraining(id),
+      camping: () => adminDeleteCampingSpot(id),
+    };
+    runAdminAction(deleters[type], `L'article "${name}" a été supprimé avec succès.`);
   };
 
   if (!isLoggedIn) {
@@ -429,6 +594,17 @@ const Admin = () => {
               <PlusCircle size={18} /> Ajouter camping
             </button>
             <button 
+              onClick={() => { setActiveTab('content'); fillContent(contentCle); }} 
+              style={{
+                backgroundColor: activeTab === 'content' ? '#1565C0' : 'white',
+                color: activeTab === 'content' ? 'white' : 'var(--text-charcoal)',
+                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
+                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+              }}
+            >
+              <Globe size={18} /> Contenus du site
+            </button>
+            <button 
               onClick={() => {
                 if (window.confirm("Voulez-vous vider le cache et actualiser la plateforme ? Cela affichera toutes les corrections d'images et données immédiatement.")) {
                   localStorage.clear();
@@ -457,6 +633,19 @@ const Admin = () => {
           }}>
             <CheckCircle size={24} color="#1B5E20" />
             <span>{successMsg}</span>
+          </div>
+        )}
+
+        {/* Message d'erreur d'opération (session expirée, serveur injoignable…) */}
+        {actionError && (
+          <div className="animate-slide" style={{
+            backgroundColor: '#FDECEA', borderLeft: '5px solid #D32F2F',
+            padding: '16px 24px', borderRadius: '12px', color: '#B71C1C',
+            fontWeight: 600, display: 'flex', alignItems: 'center', gap: '12px',
+            marginBottom: '32px', boxShadow: '0 4px 14px rgba(0,0,0,0.05)'
+          }}>
+            <X size={24} color="#B71C1C" />
+            <span>{actionError}</span>
           </div>
         )}
 
@@ -496,6 +685,7 @@ const Admin = () => {
                           <th style={{ padding: '12px 8px' }}>Lieu</th>
                           <th style={{ padding: '12px 8px' }}>Dates</th>
                           <th style={{ padding: '12px 8px' }}>Total</th>
+                          <th style={{ padding: '12px 8px' }}>Paiement</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -503,8 +693,9 @@ const Admin = () => {
                           <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                             <td style={{ padding: '12px 8px', fontWeight: 600 }}>{booking.nom_client}<br/><span style={{fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 'normal'}}>{booking.telephone_client}</span></td>
                             <td style={{ padding: '12px 8px' }}><span className="badge" style={{ backgroundColor: booking.ferme === 'Mboro' ? 'var(--primary-light)' : 'var(--accent-light)', color: booking.ferme === 'Mboro' ? 'var(--primary)' : 'var(--accent)' }}>{booking.ferme}</span></td>
-                            <td style={{ padding: '12px 8px' }}>Du {booking.date_debut}<br/>Au {booking.date_fin}</td>
-                            <td style={{ padding: '12px 8px', fontWeight: 700 }}>{booking.montant_total.toLocaleString('fr-FR')} F</td>
+                            <td style={{ padding: '12px 8px' }}>Du {formatDateOnly(booking.date_debut)}<br/>Au {formatDateOnly(booking.date_fin)}</td>
+                            <td style={{ padding: '12px 8px', fontWeight: 700 }}>{Number(booking.montant_total || 0).toLocaleString('fr-FR')} F</td>
+                            <td style={{ padding: '12px 8px' }}>{paymentBadge(booking.statut_paiement)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -530,6 +721,7 @@ const Admin = () => {
                           <th style={{ padding: '12px 8px' }}>Participant</th>
                           <th style={{ padding: '12px 8px' }}>Contact</th>
                           <th style={{ padding: '12px 8px' }}>Formation</th>
+                          <th style={{ padding: '12px 8px' }}>Paiement</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -538,6 +730,7 @@ const Admin = () => {
                             <td style={{ padding: '12px 8px', fontWeight: 600 }}>{t.nom_apprenant}</td>
                             <td style={{ padding: '12px 8px' }}>{t.telephone}<br/><span style={{fontSize: '0.8rem', color: 'var(--text-muted)'}}>{t.email}</span></td>
                             <td style={{ padding: '12px 8px', fontSize: '0.8rem', fontWeight: 500 }}>{t.formation_titre}</td>
+                            <td style={{ padding: '12px 8px' }}>{paymentBadge(t.statut_paiement)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -564,6 +757,7 @@ const Admin = () => {
                           <th style={{ padding: '12px 8px' }}>Client</th>
                           <th style={{ padding: '12px 8px' }}>Articles</th>
                           <th style={{ padding: '12px 8px' }}>Total</th>
+                          <th style={{ padding: '12px 8px' }}>Paiement</th>
                           <th style={{ padding: '12px 8px' }}>Date</th>
                         </tr>
                       </thead>
@@ -573,10 +767,13 @@ const Admin = () => {
                             <td style={{ padding: '12px 8px', fontWeight: 600, color: 'var(--primary)' }}>{o.id}</td>
                             <td style={{ padding: '12px 8px', fontWeight: 600 }}>{o.nom_client}<br/><span style={{fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 'normal'}}>{o.telephone}</span></td>
                             <td style={{ padding: '12px 8px', fontSize: '0.8rem' }}>
-                              {o.items.map((item, i) => <div key={i} style={{ padding: '2px 0' }}>• {item.qty}x {item.name}</div>)}
+                              {Array.isArray(o.items) && o.items.length > 0
+                                ? o.items.map((item, i) => <div key={i} style={{ padding: '2px 0' }}>• {item.qty}x {item.name}</div>)
+                                : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                             </td>
-                            <td style={{ padding: '12px 8px', fontWeight: 700 }}>{o.total.toLocaleString('fr-FR')} F</td>
-                            <td style={{ padding: '12px 8px', color: 'var(--text-muted)' }}>{o.date}</td>
+                            <td style={{ padding: '12px 8px', fontWeight: 700 }}>{Number(o.total || 0).toLocaleString('fr-FR')} F</td>
+                            <td style={{ padding: '12px 8px' }}>{paymentBadge(o.statut_paiement)}</td>
+                            <td style={{ padding: '12px 8px', color: 'var(--text-muted)' }}>{o.date || '—'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -584,6 +781,82 @@ const Admin = () => {
                   </div>
                 ) : (
                   <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '20px' }}>Aucune commande e-commerce.</p>
+                )}
+              </div>
+
+              {/* Demandes de devis (Services) */}
+              <div className="card" style={{ gridColumn: '1 / -1', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.04)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '16px' }}>
+                  <Globe size={24} color="#1565C0" />
+                  <h3 style={{ margin: 0, color: 'var(--text-charcoal)' }}>Demandes de devis (aménagements &amp; services)</h3>
+                </div>
+
+                {devisRequests.length > 0 ? (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                      <thead>
+                        <tr style={{ textAlign: 'left', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>
+                          <th style={{ padding: '12px 8px' }}>Demandeur</th>
+                          <th style={{ padding: '12px 8px' }}>Structure</th>
+                          <th style={{ padding: '12px 8px' }}>Contact</th>
+                          <th style={{ padding: '12px 8px' }}>Service</th>
+                          <th style={{ padding: '12px 8px' }}>Projet</th>
+                          <th style={{ padding: '12px 8px' }}>Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {devisRequests.map((d, idx) => (
+                          <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                            <td style={{ padding: '12px 8px', fontWeight: 600 }}>{d.nom_demandeur}</td>
+                            <td style={{ padding: '12px 8px' }}>{d.entreprise_collectivite}</td>
+                            <td style={{ padding: '12px 8px' }}>{d.telephone}<br/><span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{d.email}</span></td>
+                            <td style={{ padding: '12px 8px' }}><span className="badge" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)' }}>{d.type_service}</span></td>
+                            <td style={{ padding: '12px 8px', fontSize: '0.8rem', maxWidth: '320px' }}>{d.details_projet}</td>
+                            <td style={{ padding: '12px 8px', color: 'var(--text-muted)' }}>{formatDateOnly(d.date)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '20px' }}>Aucune demande de devis.</p>
+                )}
+              </div>
+
+              {/* Demandes de partenariat */}
+              <div className="card" style={{ gridColumn: '1 / -1', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.04)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '16px' }}>
+                  <Users size={24} color="#2E7D32" />
+                  <h3 style={{ margin: 0, color: 'var(--text-charcoal)' }}>Demandes de partenariat</h3>
+                </div>
+
+                {partenariatRequests.length > 0 ? (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                      <thead>
+                        <tr style={{ textAlign: 'left', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>
+                          <th style={{ padding: '12px 8px' }}>Demandeur</th>
+                          <th style={{ padding: '12px 8px' }}>Contact</th>
+                          <th style={{ padding: '12px 8px' }}>Type</th>
+                          <th style={{ padding: '12px 8px' }}>Message</th>
+                          <th style={{ padding: '12px 8px' }}>Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {partenariatRequests.map((p, idx) => (
+                          <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                            <td style={{ padding: '12px 8px', fontWeight: 600 }}>{p.nom_demandeur}</td>
+                            <td style={{ padding: '12px 8px' }}>{p.telephone}<br/><span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{p.email}</span></td>
+                            <td style={{ padding: '12px 8px' }}><span className="badge" style={{ backgroundColor: '#E8F5E9', color: '#2E7D32' }}>{p.type_partenariat}</span></td>
+                            <td style={{ padding: '12px 8px', fontSize: '0.8rem', maxWidth: '320px' }}>{p.message}</td>
+                            <td style={{ padding: '12px 8px', color: 'var(--text-muted)' }}>{formatDateOnly(p.date)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '20px' }}>Aucune demande de partenariat.</p>
                 )}
               </div>
             </div>
@@ -1419,6 +1692,168 @@ const Admin = () => {
                 </table>
               </div>
             )}
+          </div>
+        )}
+
+        {/* ── ONGLET CONTENUS DU SITE (CMS : textes, images, vidéos) ── */}
+        {activeTab === 'content' && (
+          <div className="card animate-fade" style={{ border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', padding: '40px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '20px', marginBottom: '32px', flexWrap: 'wrap' }}>
+              <Globe size={28} color="var(--primary)" />
+              <h2 style={{ margin: 0, color: 'var(--text-charcoal)' }}>Contenus du site</h2>
+              <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.95rem' }}>
+                Modifiez les textes, images et vidéos affichés sur chaque page. Les changements sont visibles immédiatement par tous les visiteurs.
+              </p>
+            </div>
+
+            <form onSubmit={handleContentSave}>
+              <div className="form-group">
+                <label className="form-label"><Globe size={16} style={{ marginRight: '6px' }} /> Section à modifier</label>
+                <select className="form-control" value={contentCle} onChange={(e) => handleContentKeyChange(e.target.value)}>
+                  {CMS_CONTENT.map((c) => (
+                    <option key={c.cle} value={c.cle}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              {currentContentDef.type === 'hero' ? (
+                <>
+                  <div className="grid-2" style={{ gap: '24px' }}>
+                    <div className="form-group">
+                      <label className="form-label">Badge (petit texte au-dessus du titre)</label>
+                      <input
+                        type="text" className="form-control" placeholder="ex: Agroécologie & écotourisme"
+                        value={contentForm.badge || ''}
+                        onChange={(e) => handleContentField('badge', e.target.value)}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Titre principal</label>
+                      <input
+                        type="text" className="form-control" placeholder="ex: Cultivons l'avenir"
+                        value={contentForm.title || ''}
+                        onChange={(e) => handleContentField('title', e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Sous-titre (paragraphe descriptif)</label>
+                    <textarea
+                      className="form-control" rows="3"
+                      value={contentForm.subtitle || ''}
+                      onChange={(e) => handleContentField('subtitle', e.target.value)}
+                    ></textarea>
+                  </div>
+                  {/* IMAGE */}
+                  <div className="form-group">
+                    <label className="form-label"><Image size={16} style={{ marginRight: '6px' }} /> Image de fond</label>
+                    <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                      <button
+                        type="button" onClick={() => setContentUploadMethod('url')}
+                        style={{
+                          backgroundColor: contentUploadMethod === 'url' ? 'var(--primary-light)' : 'white',
+                          color: contentUploadMethod === 'url' ? 'var(--primary)' : 'var(--text-charcoal)',
+                          border: '1px solid var(--border-color)', borderRadius: '6px', padding: '6px 14px',
+                          fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer'
+                        }}
+                      >
+                        Coller un lien (URL)
+                      </button>
+                      <button
+                        type="button" onClick={() => setContentUploadMethod('file')}
+                        style={{
+                          backgroundColor: contentUploadMethod === 'file' ? 'var(--primary-light)' : 'white',
+                          color: contentUploadMethod === 'file' ? 'var(--primary)' : 'var(--text-charcoal)',
+                          border: '1px solid var(--border-color)', borderRadius: '6px', padding: '6px 14px',
+                          fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px'
+                        }}
+                      >
+                        <Upload size={14} /> Téléverser un fichier local
+                      </button>
+                    </div>
+                    {contentUploadMethod === 'url' ? (
+                      <input
+                        type="text" className="form-control" placeholder="https://exemple.com/photo.jpg (ou /images/ma-photo.jpg)"
+                        value={contentForm.image || ''}
+                        onChange={(e) => handleContentField('image', e.target.value)}
+                      />
+                    ) : (
+                      <input
+                        key={contentImageFileKey} type="file" className="form-control" accept="image/*"
+                        onChange={handleContentImageFile}
+                      />
+                    )}
+                    {contentForm.image && (
+                      <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <img
+                          src={contentForm.image} alt="Aperçu"
+                          style={{ width: '120px', height: '80px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--border-color)' }}
+                        />
+                        <button
+                          type="button" onClick={() => handleContentField('image', '')}
+                          style={{ border: 'none', background: 'none', color: '#D32F2F', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem' }}
+                        >
+                          <X size={14} style={{ verticalAlign: '-2px' }} /> Retirer l'image
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* VIDÉO */}
+                  <div className="form-group">
+                    <label className="form-label"><Film size={16} style={{ marginRight: '6px' }} /> Vidéo de fond (optionnelle — remplace l'image)</label>
+                    <input
+                      type="text" className="form-control" placeholder="Lien direct vers la vidéo (https://…/video.mp4) ou utilisez le bouton ci-dessous"
+                      value={contentForm.video || ''}
+                      onChange={(e) => handleContentField('video', e.target.value)}
+                    />
+                    <input
+                      key={contentVideoFileKey} type="file" className="form-control" accept="video/*"
+                      onChange={handleContentVideoFile}
+                      style={{ marginTop: '10px' }}
+                    />
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+                      Fichier local accepté jusqu'à 8 Mo. Pour une vidéo plus longue, hébergez-la (YouTube, Google Drive, CDN…) et collez le lien direct.
+                    </p>
+                    {contentForm.video && (
+                      <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <video
+                          src={contentForm.video} muted loop autoPlay playsInline
+                          style={{ width: '160px', height: '90px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--border-color)' }}
+                        />
+                        <button
+                          type="button" onClick={() => { handleContentField('video', ''); setContentVideoFileKey((k) => k + 1); }}
+                          style={{ border: 'none', background: 'none', color: '#D32F2F', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem' }}
+                        >
+                          <X size={14} style={{ verticalAlign: '-2px' }} /> Retirer la vidéo
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="form-group">
+                  <label className="form-label">Contenu (format JSON)</label>
+                  <textarea
+                    className="form-control" rows="10" style={{ fontFamily: 'monospace', fontSize: '0.9rem' }}
+                    value={contentJson}
+                    onChange={(e) => setContentJson(e.target.value)}
+                  ></textarea>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+                    Modifiez les valeurs entre guillemets. Le JSON doit rester valide (vérifiez les virgules et accolades).
+                  </p>
+                  {(() => {
+                    try { JSON.parse(contentJson || '{}'); return null; }
+                    catch { return <p style={{ fontSize: '0.85rem', color: '#D32F2F', fontWeight: 700 }}>⚠️ JSON invalide — la sauvegarde échouera tant que la syntaxe n'est pas corrigée.</p>; }
+                  })()}
+                </div>
+              )}
+
+              <button type="submit" className="btn btn-primary" style={{ marginTop: '24px', width: '100%', padding: '14px', fontSize: '1.05rem', display: 'flex', justifyContent: 'center', gap: '8px' }}>
+                <Sparkles size={20} /> Enregistrer et publier
+              </button>
+            </form>
           </div>
         )}
 

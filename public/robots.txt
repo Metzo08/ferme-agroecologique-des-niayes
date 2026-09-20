@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /mon-compte
+Disallow: /cart
+
+Sitemap: https://fermesdesniayes.com/sitemap.xml

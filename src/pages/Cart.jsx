@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { AppContext } from '../context/AppContext';
-import { Trash2, Plus, Minus, CreditCard, ShoppingBag } from 'lucide-react';
+import { Trash2, Plus, Minus, ShoppingBag, Clock, AlertCircle } from 'lucide-react';
 import PaymentSimulator from '../components/PaymentSimulator';
 
 const Cart = () => {
@@ -8,9 +8,11 @@ const Cart = () => {
   const [showPayment, setShowPayment] = useState(false);
   const [customerForm, setCustomerForm] = useState({ name: '', phone: '' });
   const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const subtotal = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
   const totalTransport = cart.reduce((acc, item) => acc + ((item.transportCost || 0) * item.qty), 0);
+  // Estimation affichée : le total définitif est recalculé par le serveur.
   const grandTotal = subtotal + totalTransport;
 
   const handleCheckoutClick = (e) => {
@@ -23,15 +25,20 @@ const Cart = () => {
     setShowPayment(true);
   };
 
-  const handlePaymentSuccess = () => {
-    const orderId = checkoutCart(customerForm, grandTotal);
-    setShowPayment(false);
-    setSuccessMessage(`Merci ${customerForm.name} ! Votre commande #${orderId} a été confirmée et payée avec succès.`);
-    setCustomerForm({ name: '', phone: '' });
-    
-    setTimeout(() => {
-      setSuccessMessage('');
-    }, 6000);
+  const handlePaymentConfirm = async () => {
+    try {
+      const order = await checkoutCart(customerForm);
+      setShowPayment(false);
+      setSuccessMessage(
+        `Merci ${customerForm.name} ! Votre commande #${order.id} (${Number(order.total).toLocaleString('fr-FR')} FCFA) est enregistrée. Vous recevez une demande de paiement Mobile Money ; elle sera confirmée après réception.`
+      );
+      setCustomerForm({ name: '', phone: '' });
+      setTimeout(() => setSuccessMessage(''), 10000);
+    } catch (err) {
+      setShowPayment(false);
+      setErrorMessage(err.message || 'La commande a échoué. Réessayez.');
+      setTimeout(() => setErrorMessage(''), 8000);
+    }
   };
 
   if (cart.length === 0 && !successMessage) {
@@ -49,28 +56,37 @@ const Cart = () => {
   return (
     <div className="section" style={{ backgroundColor: '#F9F9F9', minHeight: '100vh' }}>
       <div className="container">
-        
+
         <h1 style={{ marginBottom: '40px', color: 'var(--text-charcoal)' }}>Votre Panier</h1>
 
         {successMessage && (
           <div className="animate-slide" style={{ backgroundColor: '#E8F5E9', border: '2px solid var(--primary)', padding: '24px', borderRadius: 'var(--radius-md)', textAlign: 'center', marginBottom: '40px' }}>
             <h3 style={{ color: 'var(--primary)', margin: 0 }}>{successMessage}</h3>
-            <p style={{ marginTop: '12px' }}>Un reçu vous a été envoyé par SMS.</p>
+            <p style={{ marginTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+              <Clock size={16} /> Statut : en attente de paiement — la ferme valide après réception.
+            </p>
+          </div>
+        )}
+
+        {errorMessage && (
+          <div style={{ backgroundColor: '#FDECEA', border: '1px solid #D32F2F', padding: '16px 24px', borderRadius: 'var(--radius-md)', marginBottom: '40px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <AlertCircle size={20} color="#D32F2F" />
+            <span>{errorMessage}</span>
           </div>
         )}
 
         {cart.length > 0 && (
           <div className="grid-2" style={{ gap: '40px', alignItems: 'flex-start' }}>
-            
+
             {/* Liste des articles */}
             <div className="card" style={{ padding: '0' }}>
               {cart.map(item => (
                 <div key={item.id} style={{ display: 'flex', padding: '20px', borderBottom: '1px solid var(--border-color)', gap: '20px', alignItems: 'center' }}>
-                  <img 
-                    src={item.image} 
-                    alt={item.name} 
+                  <img
+                    src={item.image}
+                    alt={item.name}
                     onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/garden.jpg'; }}
-                    style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} 
+                    style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }}
                   />
                   <div style={{ flexGrow: 1 }}>
                     <h4 style={{ margin: 0, marginBottom: '8px' }}>{item.name}</h4>
@@ -81,14 +97,14 @@ const Cart = () => {
                       </span>
                     )}
                   </div>
-                  
+
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#F0F0F0', borderRadius: 'var(--radius-full)' }}>
-                      <button onClick={() => updateCartQty(item.id, item.qty - 1)} style={{ border: 'none', background: 'none', padding: '8px', cursor: 'pointer' }}><Minus size={16} /></button>
+                      <button onClick={() => updateCartQty(item.id, item.qty - 1)} aria-label="Diminuer la quantité" style={{ border: 'none', background: 'none', padding: '8px', cursor: 'pointer' }}><Minus size={16} /></button>
                       <span style={{ fontWeight: 'bold', width: '30px', textAlign: 'center' }}>{item.qty}</span>
-                      <button onClick={() => updateCartQty(item.id, item.qty + 1)} style={{ border: 'none', background: 'none', padding: '8px', cursor: 'pointer' }} disabled={item.qty >= item.stock}><Plus size={16} /></button>
+                      <button onClick={() => updateCartQty(item.id, item.qty + 1)} aria-label="Augmenter la quantité" style={{ border: 'none', background: 'none', padding: '8px', cursor: 'pointer' }} disabled={item.qty >= item.stock}><Plus size={16} /></button>
                     </div>
-                    <button onClick={() => removeFromCart(item.id)} style={{ border: 'none', background: 'none', padding: '8px', cursor: 'pointer', color: '#D32F2F' }}>
+                    <button onClick={() => removeFromCart(item.id)} aria-label="Retirer l'article" style={{ border: 'none', background: 'none', padding: '8px', cursor: 'pointer', color: '#D32F2F' }}>
                       <Trash2 size={20} />
                     </button>
                   </div>
@@ -99,7 +115,7 @@ const Cart = () => {
             {/* Résumé et Paiement */}
             <div className="card" style={{ borderTop: '4px solid var(--primary)' }}>
               <h3 style={{ marginBottom: '24px' }}>Résumé de la commande</h3>
-              
+
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Sous-total articles</span>
                 <span>{subtotal.toLocaleString('fr-FR')} FCFA</span>
@@ -108,11 +124,14 @@ const Cart = () => {
                 <span style={{ color: 'var(--text-muted)' }}>Frais de transport & livraison</span>
                 <span>{totalTransport > 0 ? `${totalTransport.toLocaleString('fr-FR')} FCFA` : 'Inclus / Gratuit'}</span>
               </div>
-              
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '32px', fontSize: '1.2rem', fontWeight: 'bold' }}>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '1.2rem', fontWeight: 'bold' }}>
                 <span>Total à régler</span>
                 <span style={{ color: 'var(--primary)' }}>{grandTotal.toLocaleString('fr-FR')} FCFA</span>
               </div>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '32px' }}>
+                Total estimé — confirmé au montant exact par la ferme selon les stocks disponibles.
+              </p>
 
               <form onSubmit={handleCheckoutClick}>
                 <div className="form-group">
@@ -123,9 +142,9 @@ const Cart = () => {
                   <label className="form-label">Numéro de téléphone (avec ou sans espaces)</label>
                   <input type="tel" className="form-control" required placeholder="77 123 45 67 ou +221 77 123 45 67" value={customerForm.phone} onChange={e => setCustomerForm({...customerForm, phone: e.target.value})} />
                 </div>
-                
+
                 <button type="submit" className="btn btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '8px', padding: '12px' }}>
-                  <CreditCard size={20} /> Payer avec Mobile Money
+                  <ShoppingBag size={20} /> Commander et payer par Mobile Money
                 </button>
               </form>
             </div>
@@ -133,11 +152,11 @@ const Cart = () => {
           </div>
         )}
 
-        <PaymentSimulator 
-          isOpen={showPayment} 
-          amount={grandTotal} 
-          onClose={() => setShowPayment(false)} 
-          onSuccess={handlePaymentSuccess} 
+        <PaymentSimulator
+          isOpen={showPayment}
+          amount={grandTotal}
+          onClose={() => setShowPayment(false)}
+          onConfirm={handlePaymentConfirm}
         />
 
       </div>

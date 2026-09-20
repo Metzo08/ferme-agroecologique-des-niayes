@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AppProvider } from './context/AppContext';
@@ -7,20 +7,23 @@ import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import Lightbox from './components/Lightbox';
 
-// ... pages imports
-import Home from './pages/Home';
-import Nursery from './pages/Nursery';
-import Camping from './pages/Camping';
-import Farms from './pages/Farms';
-import Shop from './pages/Shop';
-import Services from './pages/Services';
-import Trainings from './pages/Trainings';
-import Admin from './pages/Admin';
-import Cart from './pages/Cart';
-import Pisciculture from './pages/Pisciculture';
-import Apiculture from './pages/Apiculture';
-import Transformation from './pages/Transformation';
-import Partnership from './pages/Partnership';
+// Code-splitting : chaque page est chargée à la demande (chunk séparé).
+const Home = lazy(() => import('./pages/Home'));
+const Nursery = lazy(() => import('./pages/Nursery'));
+const Camping = lazy(() => import('./pages/Camping'));
+const Farms = lazy(() => import('./pages/Farms'));
+const Shop = lazy(() => import('./pages/Shop'));
+const Services = lazy(() => import('./pages/Services'));
+const Trainings = lazy(() => import('./pages/Trainings'));
+const Admin = lazy(() => import('./pages/Admin'));
+const Cart = lazy(() => import('./pages/Cart'));
+const Pisciculture = lazy(() => import('./pages/Pisciculture'));
+const Apiculture = lazy(() => import('./pages/Apiculture'));
+const Transformation = lazy(() => import('./pages/Transformation'));
+const Partnership = lazy(() => import('./pages/Partnership'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const MyAccount = lazy(() => import('./pages/MyAccount'));
+const Legal = lazy(() => import('./pages/Legal'));
 
 function App() {
   const [lightboxImg, setLightboxImg] = useState(null);
@@ -51,6 +54,7 @@ function App() {
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
           <Navbar />
           <main style={{ flex: 1 }}>
+            <Suspense fallback={<div className="section container" style={{ minHeight: '50vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>Chargement…</div>}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/farms" element={<Farms />} />
@@ -65,7 +69,12 @@ function App() {
               <Route path="/apiculture" element={<Apiculture />} />
               <Route path="/transformation" element={<Transformation />} />
               <Route path="/partenariat" element={<Partnership />} />
+              <Route path="/mon-compte" element={<MyAccount />} />
+              <Route path="/mentions-legales" element={<Legal doc="mentions" />} />
+              <Route path="/cgv" element={<Legal doc="cgv" />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </main>
           <Footer />
         </div>

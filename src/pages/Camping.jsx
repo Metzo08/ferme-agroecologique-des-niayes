@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
 import { AppContext } from '../context/AppContext';
 import { Tent, ShieldCheck, MapPin, Calendar, Users, Info } from 'lucide-react';
 import PaymentSimulator from '../components/PaymentSimulator';
@@ -20,6 +21,8 @@ const Camping = () => {
   const [showPayment, setShowPayment] = useState(false);
   const [calculatedTotal, setCalculatedTotal] = useState(0);
   const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fonction pour calculer le nombre de nuits
   const calculateNights = (start, end) => {
@@ -35,97 +38,86 @@ const Camping = () => {
     e.preventDefault();
     const nights = calculateNights(bookingForm.dateDebut, bookingForm.dateFin);
     if (nights <= 0) {
-      alert("La date de fin doit être après la date de début.");
+      setErrorMessage("La date de départ doit être postérieure à la date d'arrivée.");
+      setTimeout(() => setErrorMessage(''), 8000);
       return;
     }
+    setErrorMessage('');
     const total = nights * selectedSpot.price;
     setCalculatedTotal(total);
     setShowPayment(true);
   };
 
-  const handlePaymentSuccess = () => {
-    bookCampingSpot(bookingForm, selectedSpot.id, bookingForm.dateDebut, bookingForm.dateFin, calculatedTotal);
-    setShowPayment(false);
-    setSelectedSpot(null);
-    setBookingForm({ name: '', phone: '', email: '', dateDebut: '', dateFin: '' });
-    setSuccessMessage(`Merci ${bookingForm.name} ! Votre réservation au camping de ${selectedSpot.location} est confirmée.`);
-    
-    setTimeout(() => {
-      setSuccessMessage('');
-    }, 6000);
+  const handlePaymentSuccess = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      // Le serveur recalcule le montant et refuse les dates déjà réservées (409).
+      const reservation = await bookCampingSpot(
+        bookingForm,
+        selectedSpot.id,
+        bookingForm.dateDebut,
+        bookingForm.dateFin
+      );
+      const guestName = bookingForm.name;
+      const site = selectedSpot.location;
+      setShowPayment(false);
+      setSelectedSpot(null);
+      setBookingForm({ name: '', phone: '', email: '', dateDebut: '', dateFin: '' });
+      setErrorMessage('');
+      setSuccessMessage(
+        `Merci ${guestName} ! Votre réservation #${reservation.id} au camping de ${site} est enregistrée (${Number(reservation.montant_total).toLocaleString('fr-FR')} FCFA — statut : en attente de paiement).`
+      );
+      setTimeout(() => setSuccessMessage(''), 12000);
+    } catch (err) {
+      setShowPayment(false);
+      setErrorMessage(err.message || "La réservation a échoué. Merci de réessayer.");
+      setTimeout(() => setErrorMessage(''), 12000);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div style={{ backgroundColor: 'var(--bg-sand)' }}>
       <SEO title="Séjours Nature & Camping" description="Réservez votre séjour éco-touristique dans nos campings nature. Tentes sahariennes, emplacements sous les eucalyptus et éco-campements." keywords="camping Sénégal, éco-tourisme, hébergement nature, tente saharienne, Mboro" />
 
-      {/* Hero Section Camping - backgroundImage directement sur section */}
-      <section style={{ 
-        position: 'relative',
-        minHeight: '480px',
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '60px 20px',
-        color: 'white',
-        overflow: 'hidden',
-        backgroundImage: 'url("/images/camping.webp")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center bottom',
-      }}>
-        {/* Overlay dégradé forêt-nuit */}
-        <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'linear-gradient(to bottom, rgba(15,50,20,0.72) 0%, rgba(27,94,32,0.55) 40%, rgba(0,0,0,0.65) 100%)',
-          zIndex: 0
-        }}></div>
-        {/* Contenu hero */}
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '820px', textShadow: '0 2px 14px rgba(0,0,0,0.6)' }}>
-          <span style={{
-            display: 'inline-block',
-            backgroundColor: 'var(--primary)',
-            color: 'white',
-            borderRadius: '999px',
-            padding: '7px 22px',
-            fontSize: '0.95rem',
-            fontWeight: 700,
-            marginBottom: '22px',
-            letterSpacing: '0.5px',
-            boxShadow: '0 4px 14px rgba(0,0,0,0.3)'
-          }}>🏕️ Séjours & nature</span>
-          <h1 style={{ color: 'white', marginBottom: '18px', fontSize: 'clamp(2.6rem, 5.5vw, 4.4rem)', lineHeight: 1.1 }}>
-            Séjours nature & campings
-          </h1>
-          <p style={{ margin: '0 auto 32px', fontSize: '1.2rem', color: 'rgba(255,255,255,0.92)', maxWidth: '680px', lineHeight: 1.75 }}>
-            Plongez au cœur de l'agroécologie sénégalaise. Nos fermes vous accueillent dans des espaces
-            de camping aménagés, respectueux de l'environnement, avec un niveau de sécurité optimal.
-          </p>
-          {/* Stats rapides */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            {[
-              { value: '3', label: 'Hébergements' },
-              { value: '24h/7', label: 'Gardiennage' },
-              { value: '100%', label: 'Solaire' },
-              { value: '2', label: 'Sites' },
-            ].map((s, i) => (
-              <div key={i} style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.55)',
-                backdropFilter: 'blur(12px)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                borderRadius: '14px',
-                padding: '12px 24px',
-                textAlign: 'center',
-                minWidth: '100px',
-                boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.25)'
-              }}>
-                <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1 }}>{s.value}</div>
-                <div style={{ fontSize: '0.78rem', color: '#E2E8F0', fontWeight: 600, marginTop: '6px', letterSpacing: '0.5px' }}>{s.label}</div>
-              </div>
-            ))}
-          </div>
+      {/* Hero Section Camping — contenu modifiable via le CMS */}
+      <PageHero
+        cle="camping.hero"
+        style={{ minHeight: '480px', padding: '60px 20px' }}
+        overlay="linear-gradient(to bottom, rgba(15,50,20,0.72) 0%, rgba(27,94,32,0.55) 40%, rgba(0,0,0,0.65) 100%)"
+        defaut={{
+          badge: '🏕️ Séjours & nature',
+          title: 'Séjours nature & campings',
+          subtitle: "Plongez au cœur de l'agroécologie sénégalaise. Nos fermes vous accueillent dans des espaces de camping aménagés, respectueux de l'environnement, avec un niveau de sécurité optimal.",
+          image: '/images/camping.webp',
+        }}
+      >
+        {/* Stats rapides */}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          {[
+            { value: '3', label: 'Hébergements' },
+            { value: '24h/7', label: 'Gardiennage' },
+            { value: '100%', label: 'Solaire' },
+            { value: '2', label: 'Sites' },
+          ].map((s, i) => (
+            <div key={i} style={{
+              backgroundColor: 'rgba(15, 23, 42, 0.55)',
+              backdropFilter: 'blur(12px)',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              borderRadius: '14px',
+              padding: '12px 24px',
+              textAlign: 'center',
+              minWidth: '100px',
+              boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.25)'
+            }}>
+              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1 }}>{s.value}</div>
+              <div style={{ fontSize: '0.78rem', color: '#E2E8F0', fontWeight: 600, marginTop: '6px', letterSpacing: '0.5px' }}>{s.label}</div>
+            </div>
+          ))}
         </div>
-      </section>
+      </PageHero>
 
       <div className="section">
         <div className="container">
@@ -143,6 +135,13 @@ const Camping = () => {
         {successMessage && (
           <div className="animate-slide" style={{ backgroundColor: '#E8F5E9', border: '2px solid var(--primary)', padding: '20px', borderRadius: 'var(--radius-md)', textAlign: 'center', marginBottom: '40px' }}>
             <h3 style={{ color: 'var(--primary)', margin: 0 }}>{successMessage}</h3>
+          </div>
+        )}
+
+        {/* Message d'erreur (dates déjà prises, serveur indisponible…) */}
+        {errorMessage && (
+          <div className="animate-slide" style={{ backgroundColor: '#FDECEA', border: '2px solid #D32F2F', padding: '20px', borderRadius: 'var(--radius-md)', textAlign: 'center', marginBottom: '40px' }}>
+            <h3 style={{ color: '#D32F2F', margin: 0 }}>{errorMessage}</h3>
           </div>
         )}
 
@@ -288,7 +287,7 @@ const Camping = () => {
           isOpen={showPayment} 
           amount={calculatedTotal} 
           onClose={() => setShowPayment(false)} 
-          onSuccess={handlePaymentSuccess} 
+          onConfirm={handlePaymentSuccess} 
         />
 
       </div>

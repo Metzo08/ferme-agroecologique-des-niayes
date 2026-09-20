@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
 import { AppContext } from '../context/AppContext';
 import { 
   ShoppingCart, Leaf, Droplets, Sun, Info, 
@@ -74,46 +75,28 @@ const Nursery = () => {
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
       <SEO title="Pépinière" description="Achetez nos plantes aromatiques, médicinales, fruitières et ornementales bio cultivées au Sénégal. Qualité garantie pour vos aménagements verts." keywords="pépinière bio Sénégal, vente plantes, Moringa, Menthe, agroécologie" />
 
-      {/* ─── HERO SECTION ─── */}
-      <section style={{
-        position: 'relative',
-        height: '55vh',
-        minHeight: '420px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '20px',
-        color: 'white',
-        backgroundImage: 'url("https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=80&w=1400&auto=format&fit=crop")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}>
-        <div style={{
-          position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
-          background: 'linear-gradient(135deg, rgba(27, 94, 32, 0.82) 0%, rgba(46, 125, 50, 0.65) 100%)',
-          zIndex: 0
-        }}></div>
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '860px', textShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
-          <span className="badge" style={{ backgroundColor: 'var(--accent)', color: 'white', marginBottom: '20px', fontSize: '0.9rem', padding: '7px 20px', letterSpacing: '1px', display: 'inline-block' }}>
-            Végétalisation &amp; Biodiversité
-          </span>
-          <h1 style={{ color: 'white', marginBottom: '20px', fontSize: 'clamp(2.5rem, 5.5vw, 4.5rem)', lineHeight: 1.1 }}>
-            Pépinière Agroécologique
-          </h1>
-          <p style={{ margin: '0 auto', fontSize: '1.2rem', color: '#C8E6C9', maxWidth: '680px', lineHeight: 1.7 }}>
-            Des plants acclimatés, robustes et élevés sans produits chimiques de synthèse. Prêts pour le reboisement, le maraîchage ou l'ornement de vos jardins.
-          </p>
-          <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a href="#catalogue" className="btn btn-accent" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <Sprout size={18} /> Voir le catalogue
-            </a>
-            <Link to="/services" className="btn" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', border: '1px solid white', color: 'white', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              Demander un devis
-            </Link>
-          </div>
+      {/* ─── HERO SECTION (contenu modifiable via le CMS) ─── */}
+      <PageHero
+        cle="nursery.hero"
+        style={{ height: '55vh', minHeight: '420px', padding: '20px' }}
+        overlay="linear-gradient(135deg, rgba(27, 94, 32, 0.82) 0%, rgba(46, 125, 50, 0.65) 100%)"
+        defaut={{
+          badge: 'Végétalisation & Biodiversité',
+          title: 'Pépinière Agroécologique',
+          subtitle: "Des plants acclimatés, robustes et élevés sans produits chimiques de synthèse. Prêts pour le reboisement, le maraîchage ou l'ornement de vos jardins.",
+          image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=80&w=1400&auto=format&fit=crop',
+        }}
+        badgeStyle={{ backgroundColor: 'var(--accent)', marginBottom: '20px', fontSize: '0.9rem', padding: '7px 20px', letterSpacing: '1px' }}
+      >
+        <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <a href="#catalogue" className="btn btn-accent" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <Sprout size={18} /> Voir le catalogue
+          </a>
+          <Link to="/services" className="btn" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', border: '1px solid white', color: 'white', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            Demander un devis
+          </Link>
         </div>
-      </section>
+      </PageHero>
 
       <div className="container" style={{ marginTop: '60px' }}>
 

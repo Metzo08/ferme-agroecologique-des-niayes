@@ -6,8 +6,19 @@ import { MapPin, Sprout, Tent, Wrench, GraduationCap, ArrowRight, Star, Fish, He
 import MapLocation from '../components/MapLocation';
 
 const Home = () => {
-  const { setActiveFermeFilter } = useContext(AppContext);
+  const { setActiveFermeFilter, getContent } = useContext(AppContext);
   const navigate = useNavigate();
+
+  const hero = getContent('home.hero', {
+    badge: 'Agroécologie & écotourisme au Sénégal',
+    title: "Cultivons l'avenir,\npréservons la nature.",
+    subtitle: "Découvrez nos fermes agroécologiques d'excellence à Mboro et Ngaparou. Pépinière, formations pratiques et campings écoresponsables.",
+    image: '/images/whatsapp_image_2026_05_27_at_19.12.49.webp',
+    primaryLabel: 'Visiter la pépinière',
+    primaryTarget: '/nursery',
+    secondaryLabel: 'Réserver un camping',
+    secondaryTarget: '/camping',
+  });
 
   const handleNavigate = (path, location = 'all') => {
     setActiveFermeFilter(location);
@@ -34,11 +45,18 @@ const Home = () => {
           left: 0,
           width: '100%',
           height: '100%',
-          backgroundImage: 'url("/images/whatsapp_image_2026_05_27_at_19.12.49.webp")',
+          backgroundImage: hero.video ? undefined : `url("${hero.image}")`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           zIndex: -2
         }}></div>
+        {hero.video ? (
+          <video
+            src={hero.video}
+            autoPlay muted loop playsInline
+            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: -2 }}
+          />
+        ) : null}
         <div style={{
           position: 'absolute',
           top: 0,
@@ -51,21 +69,20 @@ const Home = () => {
 
         <div className="container animate-slide" style={{ maxWidth: '900px' }}>
           <span className="badge" style={{ backgroundColor: 'var(--primary)', color: 'white', marginBottom: '24px', fontSize: '0.95', padding: '8px 20px', letterSpacing: '1px' }}>
-            Agroécologie & écotourisme au Sénégal
+            {hero.badge}
           </span>
-          <h1 style={{ color: 'white', marginBottom: '20px', fontSize: 'clamp(2rem, 7vw, 5.5rem)', textShadow: '0 4px 12px rgba(0,0,0,0.3)', lineHeight: '1.1' }}>
-            Cultivons l'avenir,<br/> préservons la nature.
+          <h1 style={{ color: 'white', marginBottom: '20px', fontSize: 'clamp(2rem, 7vw, 5.5rem)', textShadow: '0 4px 12px rgba(0,0,0,0.3)', lineHeight: '1.1', whiteSpace: 'pre-line' }}>
+            {hero.title}
           </h1>
           <p style={{ fontSize: 'clamp(1rem, 2.5vw, 1.3rem)', marginBottom: '32px', color: '#F5F5F5', lineHeight: 1.6, textShadow: '0 2px 4px rgba(0,0,0,0.2)', maxWidth: '700px', margin: '0 auto 32px' }}>
-            Découvrez nos fermes agroécologiques d'excellence à Mboro et Ngaparou.
-            Pépinière, formations pratiques et campings écoresponsables.
+            {hero.subtitle}
           </p>
           <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', width: '100%' }}>
-            <button onClick={() => handleNavigate('/nursery')} className="btn btn-primary" style={{ padding: '14px 24px', fontSize: 'clamp(0.9rem, 2.5vw, 1.15rem)', borderRadius: 'var(--radius-full)', display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 auto', maxWidth: '280px', justifyContent: 'center' }}>
-              <Sprout size={20} /> Visiter la pépinière
+            <button onClick={() => handleNavigate(hero.primaryTarget || '/nursery')} className="btn btn-primary" style={{ padding: '14px 24px', fontSize: 'clamp(0.9rem, 2.5vw, 1.15rem)', borderRadius: 'var(--radius-full)', display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 auto', maxWidth: '280px', justifyContent: 'center' }}>
+              <Sprout size={20} /> {hero.primaryLabel}
             </button>
-            <button onClick={() => handleNavigate('/camping')} className="btn btn-accent" style={{ padding: '14px 24px', fontSize: 'clamp(0.9rem, 2.5vw, 1.15rem)', borderRadius: 'var(--radius-full)', display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 auto', maxWidth: '280px', justifyContent: 'center' }}>
-              <Tent size={20} /> Réserver un camping
+            <button onClick={() => handleNavigate(hero.secondaryTarget || '/camping')} className="btn btn-accent" style={{ padding: '14px 24px', fontSize: 'clamp(0.9rem, 2.5vw, 1.15rem)', borderRadius: 'var(--radius-full)', display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 auto', maxWidth: '280px', justifyContent: 'center' }}>
+              <Tent size={20} /> {hero.secondaryLabel}
             </button>
           </div>
         </div>

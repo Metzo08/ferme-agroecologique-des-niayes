@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
+import { AppContext } from '../context/AppContext';
 import { Handshake, Map, Send, Users, Briefcase, Building, CheckCircle, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const Partnership = () => {
+  const { submitPartenariatRequest } = useContext(AppContext);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -12,6 +15,8 @@ const Partnership = () => {
     message: ''
   });
   const [success, setSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -22,9 +27,14 @@ const Partnership = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setTimeout(() => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setErrorMessage('');
+    try {
+      // Persisté en base → visible dans l'espace administration.
+      await submitPartenariatRequest(formData);
       setSuccess(true);
       confetti({
         particleCount: 100,
@@ -33,42 +43,36 @@ const Partnership = () => {
         colors: ['#2E7D32', '#F9A826', '#1565C0']
       });
       setFormData({ name: '', email: '', phone: '', type: 'collaborateur', message: '' });
-      setTimeout(() => setSuccess(false), 5000);
-    }, 800);
+      setTimeout(() => setSuccess(false), 8000);
+    } catch (err) {
+      setErrorMessage(err.message || "L'envoi a échoué. Merci de réessayer.");
+      setTimeout(() => setErrorMessage(''), 10000);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="page-transition">
       <SEO title="Partenariat" description="Devenez partenaire de la Ferme Agroécologique des Niayes. Opportunités d’investissement, collaborations B2B et projets durables." keywords="partenariat agricole, investissement agroécologie, collaboration B2B, RSE Sénégal" />
 
-      {/* ===== Hero Section — nature photo + text card ===== */}
-      <section style={{
-        position: 'relative',
-        overflow: 'hidden',
-        height: 'clamp(480px, 65vh, 650px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-      }}>
-        {/* Photo de nature en fond */}
-        <div style={{
-          position: 'absolute', inset: 0,
-          backgroundImage: 'url("/images/land.jpg")',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }} />
-        {/* Très léger voile vert pour renforcer l'identité */}
-        <div style={{
-          position: 'absolute', inset: 0,
-          background: 'linear-gradient(160deg, rgba(27,94,32,0.35) 0%, rgba(0,0,0,0.18) 100%)'
-        }} />
-
+      {/* ===== Hero Section — contenu modifiable via le CMS (image/vidéo/texte) ===== */}
+      <PageHero
+        cle="partenariat.hero"
+        style={{ height: 'clamp(480px, 65vh, 650px)', padding: '40px 20px' }}
+        overlay="linear-gradient(160deg, rgba(27,94,32,0.35) 0%, rgba(0,0,0,0.18) 100%)"
+        defaut={{
+          badge: 'Rejoignez notre réseau',
+          title: 'Partenariat & foncier',
+          subtitle: "Rejoignez l'aventure des Fermes des Niayes en tant que collaborateur ou investissez dans l'avenir grâce à la vente de terrains agricoles à fort potentiel.",
+          image: '/images/land.jpg',
+        }}
+        badgeStyle={{ backgroundColor: 'var(--primary)', padding: '6px 18px', fontSize: '0.85rem' }}
+      >
         {/* Carte texte avec effet verre dépoli */}
         <div style={{
-          position: 'relative', zIndex: 2,
           maxWidth: '720px',
-          margin: '0 20px',
+          margin: '0 auto',
           backgroundColor: 'rgba(255,255,255,0.18)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
@@ -77,7 +81,6 @@ const Partnership = () => {
           padding: 'clamp(32px, 5vw, 56px) clamp(24px, 5vw, 60px)',
           boxShadow: '0 8px 40px rgba(0,0,0,0.18)'
         }}>
-          {/* Pill badge */}
           <div style={{
             display: 'inline-flex', alignItems: 'center', gap: '8px',
             backgroundColor: 'var(--primary)',
@@ -135,7 +138,7 @@ const Partnership = () => {
             </a>
           </div>
         </div>
-      </section>
+      </PageHero>
 
       {/* ===== Profils recherchés ===== */}
       <section id="collaborateurs" style={{ padding: 'clamp(48px, 8vw, 80px) 0', backgroundColor: 'var(--bg-light)' }}>
@@ -302,6 +305,11 @@ const Partnership = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  {errorMessage && (
+                    <div className="animate-slide" style={{ backgroundColor: '#FDECEA', border: '1px solid #D32F2F', color: '#D32F2F', padding: '14px 18px', borderRadius: '10px', textAlign: 'center' }}>
+                      {errorMessage}
+                    </div>
+                  )}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
                     <div>
                       <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600, color: 'var(--text-charcoal)', fontSize: '0.95rem' }}>Nom complet *</label>
@@ -360,8 +368,8 @@ const Partnership = () => {
                     />
                   </div>
 
-                  <button type="submit" className="btn btn-primary" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', fontSize: '1.05rem', padding: '15px', borderRadius: '12px' }}>
-                    <Send size={20} /> Envoyer la demande
+                  <button type="submit" className="btn btn-primary" disabled={isSubmitting} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', fontSize: '1.05rem', padding: '15px', borderRadius: '12px', opacity: isSubmitting ? 0.7 : 1, cursor: isSubmitting ? 'wait' : 'pointer' }}>
+                    <Send size={20} /> {isSubmitting ? 'Envoi en cours…' : 'Envoyer la demande'}
                   </button>
                 </form>
               )}
