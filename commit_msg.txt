@@ -1,4 +1,0 @@
-fix: page blanche en production sur les routes (admin notamment)
-
-- ErrorBoundary global : affiche un message clair + bouton recharger au lieu d un ecran blanc en cas d erreur de rendu
-- lazyRetry : recharge automatiquement la page si un chunk JS 404 apres un deploiement (cache navigateur obsolete)
