@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useRef, useCallback } from 'react';
-import api, { getAdminToken, getAdminProfile } from '../services/api';
+import api, { getAdminToken, getAdminProfile, setAdminToken } from '../services/api';
 
 export const AppContext = createContext();
 
@@ -397,11 +397,14 @@ export const AppProvider = ({ children }) => {
         api.devis.fetchAll(),
         api.partenariat.fetchAll(),
       ]);
-      if (orders.status === 'fulfilled') setShopOrders(orders.value);
-      if (res.status === 'fulfilled') setCampingReservations(res.value);
-      if (ins.status === 'fulfilled') setTrainingInscriptions(ins.value);
-      if (dev.status === 'fulfilled') setDevisRequests(dev.value);
-      if (part.status === 'fulfilled') setPartenariatRequests(part.value);
+      // Garde défensive : l'état doit toujours être un tableau pour que
+      // les .reduce/.map/.length de l'espace admin ne cassent jamais.
+      const asArray = (r) => (r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : []);
+      if (orders.status === 'fulfilled') setShopOrders(asArray(orders));
+      if (res.status === 'fulfilled') setCampingReservations(asArray(res));
+      if (ins.status === 'fulfilled') setTrainingInscriptions(asArray(ins));
+      if (dev.status === 'fulfilled') setDevisRequests(asArray(dev));
+      if (part.status === 'fulfilled') setPartenariatRequests(asArray(part));
 
       // Toutes les requêtes ont échoué en 401 : la session n'est plus valide.
       const results = [orders, res, ins, dev, part];

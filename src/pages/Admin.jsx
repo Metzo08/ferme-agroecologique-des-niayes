@@ -20,6 +20,14 @@ const Admin = () => {
     siteContent, getContent, loadSiteContent, adminUpdateContent
   } = useContext(AppContext);
 
+  // Garde défensive : quel que soit l'état renvoyé par le contexte (cache ancien,
+  // réponse API inattendue), on garantit des tableaux pour .reduce/.map/.length.
+  const orders = Array.isArray(shopOrders) ? shopOrders : [];
+  const reservations = Array.isArray(campingReservations) ? campingReservations : [];
+  const inscriptions = Array.isArray(trainingInscriptions) ? trainingInscriptions : [];
+  const devis = Array.isArray(devisRequests) ? devisRequests : [];
+  const partenariats = Array.isArray(partenariatRequests) ? partenariatRequests : [];
+
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -225,7 +233,7 @@ const Admin = () => {
   };
 
   // Calcul du chiffre d'affaires réel
-  const totalVentes = shopOrders.reduce((acc, order) => acc + (order.total || 0), 0);
+  const totalVentes = orders.reduce((acc, order) => acc + (order.total || 0), 0);
 
   // Les dates PostgreSQL (type DATE) arrivent en ISO complet : on n'affiche que la date.
   const formatDateOnly = (value) => {
@@ -249,8 +257,8 @@ const Admin = () => {
   const stats = [
     { label: 'Visiteurs (aujourd\'hui)', value: visitorCount == null ? '—' : String(visitorCount), icon: <Users size={24} color="#1565C0" />, bg: '#E3F2FD' },
     { label: 'Ventes e-commerce', value: `${totalVentes.toLocaleString('fr-FR')} F`, icon: <ShoppingBag size={24} color="var(--primary)" />, bg: 'var(--primary-light)' },
-    { label: 'Réservations camping', value: campingReservations.length.toString(), icon: <Tent size={24} color="var(--accent)" />, bg: 'var(--accent-light)' },
-    { label: 'Inscrits formations', value: trainingInscriptions.length.toString(), icon: <BookOpen size={24} color="#E65100" />, bg: '#FFF3E0' },
+    { label: 'Réservations camping', value: reservations.length.toString(), icon: <Tent size={24} color="var(--accent)" />, bg: 'var(--accent-light)' },
+    { label: 'Inscrits formations', value: inscriptions.length.toString(), icon: <BookOpen size={24} color="#E65100" />, bg: '#FFF3E0' },
   ];
 
   // Déclencher les confettis et afficher le succès
@@ -475,23 +483,23 @@ const Admin = () => {
           <h1 style={{ marginBottom: '20px' }}>Accès Admin</h1>
           <form onSubmit={handleLogin}>
             <div className="form-group" style={{ marginBottom: '16px' }}>
-              <input 
-                type="email" 
-                className="form-control" 
-                placeholder="Email" 
-                value={email} 
-                onChange={(e) => setEmail(e.target.value)} 
-                required 
+              <input
+                type="email"
+                className="form-control"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
             </div>
             <div className="form-group" style={{ marginBottom: '20px' }}>
-              <input 
-                type="password" 
-                className="form-control" 
-                placeholder="Mot de passe" 
-                value={password} 
-                onChange={(e) => setPassword(e.target.value)} 
-                required 
+              <input
+                type="password"
+                className="form-control"
+                placeholder="Mot de passe"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
               />
             </div>
             {error && <p style={{ color: 'red', marginBottom: '20px' }}>{error}</p>}
@@ -508,17 +516,17 @@ const Admin = () => {
   return (
     <div className="section" style={{ backgroundColor: '#F5F7FA', minHeight: '100vh', paddingBottom: '80px' }}>
       <div className="container">
-        
+
         {/* En-tête admin */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '40px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <LayoutDashboard size={32} color="var(--text-charcoal)" />
             <h1 style={{ margin: 0, color: 'var(--text-charcoal)', fontSize: 'clamp(1.8rem, 4vw, 2.4rem)' }}>Espace administration</h1>
           </div>
-          
+
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-             <button 
-              onClick={handleLogout} 
+             <button
+              onClick={handleLogout}
               style={{
                 backgroundColor: 'var(--white)', color: 'var(--text-charcoal)',
                 border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
@@ -527,8 +535,8 @@ const Admin = () => {
             >
               <LogOut size={18} /> Déconnexion
             </button>
-            <button 
-              onClick={handleExport} 
+            <button
+              onClick={handleExport}
               style={{
                 backgroundColor: 'var(--primary)', color: 'white',
                 border: 'none', borderRadius: '8px', padding: '10px 20px',
@@ -538,8 +546,8 @@ const Admin = () => {
             >
               <Download size={18} /> Exporter le catalogue
             </button>
-            <button 
-              onClick={() => setActiveTab('dashboard')} 
+            <button
+              onClick={() => setActiveTab('dashboard')}
               style={{
                 backgroundColor: activeTab === 'dashboard' ? 'var(--text-charcoal)' : 'white',
                 color: activeTab === 'dashboard' ? 'white' : 'var(--text-charcoal)',
@@ -549,8 +557,8 @@ const Admin = () => {
             >
               <LayoutDashboard size={18} /> Tableau de bord
             </button>
-            <button 
-              onClick={() => setActiveTab('manage')} 
+            <button
+              onClick={() => setActiveTab('manage')}
               style={{
                 backgroundColor: activeTab === 'manage' ? '#2E7D32' : 'white',
                 color: activeTab === 'manage' ? 'white' : 'var(--text-charcoal)',
@@ -560,8 +568,8 @@ const Admin = () => {
             >
               <Sliders size={18} /> Gérer le catalogue
             </button>
-            <button 
-              onClick={() => setActiveTab('product')} 
+            <button
+              onClick={() => setActiveTab('product')}
               style={{
                 backgroundColor: activeTab === 'product' ? 'var(--primary)' : 'white',
                 color: activeTab === 'product' ? 'white' : 'var(--text-charcoal)',
@@ -571,8 +579,8 @@ const Admin = () => {
             >
               <PlusCircle size={18} /> Ajouter un produit
             </button>
-            <button 
-              onClick={() => setActiveTab('training')} 
+            <button
+              onClick={() => setActiveTab('training')}
               style={{
                 backgroundColor: activeTab === 'training' ? '#E65100' : 'white',
                 color: activeTab === 'training' ? 'white' : 'var(--text-charcoal)',
@@ -582,8 +590,8 @@ const Admin = () => {
             >
               <PlusCircle size={18} /> Ajouter formation
             </button>
-            <button 
-              onClick={() => setActiveTab('camping')} 
+            <button
+              onClick={() => setActiveTab('camping')}
               style={{
                 backgroundColor: activeTab === 'camping' ? 'var(--accent)' : 'white',
                 color: activeTab === 'camping' ? 'white' : 'var(--text-charcoal)',
@@ -593,8 +601,8 @@ const Admin = () => {
             >
               <PlusCircle size={18} /> Ajouter camping
             </button>
-            <button 
-              onClick={() => { setActiveTab('content'); fillContent(contentCle); }} 
+            <button
+              onClick={() => { setActiveTab('content'); fillContent(contentCle); }}
               style={{
                 backgroundColor: activeTab === 'content' ? '#1565C0' : 'white',
                 color: activeTab === 'content' ? 'white' : 'var(--text-charcoal)',
@@ -604,13 +612,13 @@ const Admin = () => {
             >
               <Globe size={18} /> Contenus du site
             </button>
-            <button 
+            <button
               onClick={() => {
                 if (window.confirm("Voulez-vous vider le cache et actualiser la plateforme ? Cela affichera toutes les corrections d'images et données immédiatement.")) {
                   localStorage.clear();
                   window.location.reload();
                 }
-              }} 
+              }}
               style={{
                 backgroundColor: '#D32F2F', color: 'white',
                 border: 'none', borderRadius: '8px', padding: '10px 20px',
@@ -675,8 +683,8 @@ const Admin = () => {
                   <Tent size={24} color="var(--accent)" />
                   <h3 style={{ margin: 0, color: 'var(--text-charcoal)' }}>Dernières réservations camping</h3>
                 </div>
-                
-                {campingReservations.length > 0 ? (
+
+                {reservations.length > 0 ? (
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                       <thead>
@@ -689,7 +697,7 @@ const Admin = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {campingReservations.map((booking, idx) => (
+                        {reservations.map((booking, idx) => (
                           <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                             <td style={{ padding: '12px 8px', fontWeight: 600 }}>{booking.nom_client}<br/><span style={{fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 'normal'}}>{booking.telephone_client}</span></td>
                             <td style={{ padding: '12px 8px' }}><span className="badge" style={{ backgroundColor: booking.ferme === 'Mboro' ? 'var(--primary-light)' : 'var(--accent-light)', color: booking.ferme === 'Mboro' ? 'var(--primary)' : 'var(--accent)' }}>{booking.ferme}</span></td>
@@ -712,8 +720,8 @@ const Admin = () => {
                   <BookOpen size={24} color="#E65100" />
                   <h3 style={{ margin: 0, color: 'var(--text-charcoal)' }}>Dernières inscriptions formations</h3>
                 </div>
-                
-                {trainingInscriptions.length > 0 ? (
+
+                {inscriptions.length > 0 ? (
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                       <thead>
@@ -725,7 +733,7 @@ const Admin = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {trainingInscriptions.map((t, idx) => (
+                        {inscriptions.map((t, idx) => (
                           <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                             <td style={{ padding: '12px 8px', fontWeight: 600 }}>{t.nom_apprenant}</td>
                             <td style={{ padding: '12px 8px' }}>{t.telephone}<br/><span style={{fontSize: '0.8rem', color: 'var(--text-muted)'}}>{t.email}</span></td>
@@ -740,15 +748,15 @@ const Admin = () => {
                   <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '20px' }}>Aucune inscription récente.</p>
                 )}
               </div>
-              
+
               {/* Commandes E-Commerce */}
               <div className="card" style={{ gridColumn: '1 / -1', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.04)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '16px' }}>
                   <ShoppingBag size={24} color="var(--primary)" />
                   <h3 style={{ margin: 0, color: 'var(--text-charcoal)' }}>Commandes pépinière & boutique</h3>
                 </div>
-                
-                {shopOrders.length > 0 ? (
+
+                {orders.length > 0 ? (
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                       <thead>
@@ -762,7 +770,7 @@ const Admin = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {shopOrders.map((o, idx) => (
+                        {orders.map((o, idx) => (
                           <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                             <td style={{ padding: '12px 8px', fontWeight: 600, color: 'var(--primary)' }}>{o.id}</td>
                             <td style={{ padding: '12px 8px', fontWeight: 600 }}>{o.nom_client}<br/><span style={{fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 'normal'}}>{o.telephone}</span></td>
@@ -791,7 +799,7 @@ const Admin = () => {
                   <h3 style={{ margin: 0, color: 'var(--text-charcoal)' }}>Demandes de devis (aménagements &amp; services)</h3>
                 </div>
 
-                {devisRequests.length > 0 ? (
+                {devis.length > 0 ? (
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                       <thead>
@@ -805,7 +813,7 @@ const Admin = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {devisRequests.map((d, idx) => (
+                        {devis.map((d, idx) => (
                           <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                             <td style={{ padding: '12px 8px', fontWeight: 600 }}>{d.nom_demandeur}</td>
                             <td style={{ padding: '12px 8px' }}>{d.entreprise_collectivite}</td>
@@ -830,7 +838,7 @@ const Admin = () => {
                   <h3 style={{ margin: 0, color: 'var(--text-charcoal)' }}>Demandes de partenariat</h3>
                 </div>
 
-                {partenariatRequests.length > 0 ? (
+                {partenariats.length > 0 ? (
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                       <thead>
@@ -843,7 +851,7 @@ const Admin = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {partenariatRequests.map((p, idx) => (
+                        {partenariats.map((p, idx) => (
                           <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                             <td style={{ padding: '12px 8px', fontWeight: 600 }}>{p.nom_demandeur}</td>
                             <td style={{ padding: '12px 8px' }}>{p.telephone}<br/><span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{p.email}</span></td>

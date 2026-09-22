@@ -107,8 +107,14 @@ const crud = (resource) => ({
 });
 
 // ── Données clients : admin uniquement (pagination : ?page=&limit=) ──
+// Les endpoints paginés renvoient { data, total, page, limit } : on ne conserve
+// que le tableau « data » pour que les consommateurs reçoivent toujours un Array.
 const adminPaged = (resource) => ({
-  fetchAll: (page = 1, limit = 50) => request(`/${resource}?page=${page}&limit=${limit}`),
+  fetchAll: async (page = 1, limit = 50) => {
+    const payload = await request(`/${resource}?page=${page}&limit=${limit}`);
+    if (Array.isArray(payload)) return payload;
+    return Array.isArray(payload?.data) ? payload.data : [];
+  },
   remove: (id) => request(`/${resource}/${id}`, { method: 'DELETE' }),
 });
 
