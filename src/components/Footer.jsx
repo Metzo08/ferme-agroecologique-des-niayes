@@ -119,7 +119,7 @@ const Footer = () => {
                    onMouseEnter={(e) => e.currentTarget.style.color = 'white'}
                    onMouseLeave={(e) => e.currentTarget.style.color = '#A0A0A0'}>
                   <Mail size={16} color="var(--accent)" />
-                  <span>ngaparou@fermes-niayes.sn</span>
+                  <span>contact.fermesniayes@gmail.com</span>
                 </a>
               </li>
             </ul>
