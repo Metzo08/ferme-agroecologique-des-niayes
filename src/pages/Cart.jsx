@@ -6,7 +6,7 @@ import PaymentSimulator from '../components/PaymentSimulator';
 const Cart = () => {
   const { cart, removeFromCart, updateCartQty, checkoutCart } = useContext(AppContext);
   const [showPayment, setShowPayment] = useState(false);
-  const [customerForm, setCustomerForm] = useState({ name: '', phone: '' });
+  const [customerForm, setCustomerForm] = useState({ name: '', phone: '', delivery_mode: 'delivery', delivery_slot_date: '', delivery_slot_time: '', delivery_slot: '' });
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -22,6 +22,14 @@ const Cart = () => {
       alert("Veuillez remplir vos informations pour la commande.");
       return;
     }
+    // Construire le créneau de livraison stocké en base
+    const info = { ...customerForm };
+    if (info.delivery_mode === 'delivery') {
+      info.delivery_slot = `${info.delivery_slot_date || ''} ${info.delivery_slot_time || ''}`.trim() || 'Non précisé';
+    } else {
+      info.delivery_slot = 'Retrait à la ferme';
+    }
+    setCustomerForm(info);
     setShowPayment(true);
   };
 
@@ -30,9 +38,9 @@ const Cart = () => {
       const order = await checkoutCart(customerForm);
       setShowPayment(false);
       setSuccessMessage(
-        `Merci ${customerForm.name} ! Votre commande #${order.id} (${Number(order.total).toLocaleString('fr-FR')} FCFA) est enregistrée. Vous recevez une demande de paiement Mobile Money ; elle sera confirmée après réception.`
+        `Merci ${customerForm.name} ! Votre commande #${order.id} (${Number(order.total).toLocaleString('fr-FR')} FCFA) est enregistrée. Mode : ${customerForm.delivery_mode === 'delivery' ? 'Livraison ' + customerForm.delivery_slot : 'Retrait ferme'}. Vous recevez une demande de paiement Mobile Money ; elle sera confirmée après réception.`
       );
-      setCustomerForm({ name: '', phone: '' });
+      setCustomerForm({ name: '', phone: '', delivery_mode: 'delivery', delivery_slot_date: '', delivery_slot_time: '', delivery_slot: '' });
       setTimeout(() => setSuccessMessage(''), 10000);
     } catch (err) {
       setShowPayment(false);
@@ -48,7 +56,7 @@ const Cart = () => {
           <ShoppingBag size={40} color="var(--text-muted)" />
         </div>
         <h2>Votre panier est vide</h2>
-        <p style={{ color: 'var(--text-muted)' }}>Découvrez notre pépinière et notre boutique pour ajouter des articles.</p>
+        <p style={{ color: 'var(--text-muted)' }}>Découvrez notre pépinière, notre boutique et notre Marché des denrées pour ajouter des articles.</p>
       </div>
     );
   }
@@ -90,7 +98,9 @@ const Cart = () => {
                   />
                   <div style={{ flexGrow: 1 }}>
                     <h4 style={{ margin: 0, marginBottom: '8px' }}>{item.name}</h4>
-                    <span style={{ color: 'var(--primary)', fontWeight: 'bold' }}>{item.price.toLocaleString('fr-FR')} FCFA</span>
+                    <span style={{ color: 'var(--primary)', fontWeight: 'bold' }}>
+                      {item.price.toLocaleString('fr-FR')} FCFA{item.unite ? ` / ${item.unite}` : ''}
+                    </span>
                     {item.transportCost > 0 && (
                       <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                         Transport: {item.transportCost.toLocaleString('fr-FR')} FCFA / unité
@@ -142,6 +152,52 @@ const Cart = () => {
                   <label className="form-label">Numéro de téléphone (avec ou sans espaces)</label>
                   <input type="tel" className="form-control" required placeholder="77 123 45 67 ou +221 77 123 45 67" value={customerForm.phone} onChange={e => setCustomerForm({...customerForm, phone: e.target.value})} />
                 </div>
+
+                {/* ─── Mode de livraison & créneau ─── */}
+                <div className="form-group" style={{ marginBottom: '12px' }}>
+                  <label className="form-label">Mode de livraison</label>
+                  <select
+                    className="form-control"
+                    required
+                    value={customerForm.delivery_mode}
+                    onChange={e => {
+                      const mode = e.target.value;
+                      setCustomerForm({
+                        ...customerForm,
+                        delivery_mode: mode,
+                        delivery_slot: mode === 'pickup' ? 'Retrait à la ferme' : customerForm.delivery_slot || ''
+                      });
+                    }}
+                  >
+                    <option value="delivery">🚚 Livraison réfrigérée à domicile (frais selon zone)</option>
+                    <option value="pickup">🏪 Retrait à la ferme (gratuit)</option>
+                  </select>
+                </div>
+                {customerForm.delivery_mode === 'delivery' && (
+                  <>
+                    <div className="form-group" style={{ marginBottom: '12px' }}>
+                      <label className="form-label">Date de livraison souhaitée</label>
+                      <input
+                        type="date" className="form-control" required
+                        value={customerForm.delivery_slot_date}
+                        onChange={e => setCustomerForm({...customerForm, delivery_slot_date: e.target.value})}
+                      />
+                    </div>
+                    <div className="form-group" style={{ marginBottom: '24px' }}>
+                      <label className="form-label">Créneau horaire</label>
+                      <select
+                        className="form-control" required
+                        value={customerForm.delivery_slot_time}
+                        onChange={e => setCustomerForm({...customerForm, delivery_slot_time: e.target.value})}
+                      >
+                        <option value="">— Choisir un créneau —</option>
+                        <option value="Matin (8h-12h)">Matin (8h - 12h)</option>
+                        <option value="Après-midi (14h-18h)">Après-midi (14h - 18h)</option>
+                      </select>
+                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>Livraison réfrigérée sur Dakar, Mboro, Ngaparou et la Petite-Côte.</p>
+                    </div>
+                  </>
+                )}
 
                 <button type="submit" className="btn btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '8px', padding: '12px' }}>
                   <ShoppingBag size={20} /> Commander et payer par Mobile Money

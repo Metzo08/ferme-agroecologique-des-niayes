@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
 import { Link } from 'react-router-dom';
 import { 
   Droplets, Leaf, ArrowLeft, GraduationCap, 
@@ -40,62 +41,22 @@ const Transformation = () => {
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
       <SEO title="Transformation" description="Produits transformés issus de nos fermes : jus naturels, confitures, huiles essentielles et cosmétiques naturels fabriqués au Sénégal." keywords="produits transformés bio, jus naturels Sénégal, cosmétiques naturels" />
       
-      {/* Hero Section Transformation */}
-      <section style={{ 
-        position: 'relative', 
-        height: '50vh', 
-        minHeight: '400px',
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '20px',
-        color: 'white',
-        backgroundImage: 'url("/images/oil.jpg")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}>
-        {/* Overlay premium vert forêt et turquoise */}
-        <div style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          background: 'linear-gradient(135deg, rgba(46, 125, 50, 0.8) 0%, rgba(0, 131, 143, 0.6) 100%)',
-          zIndex: 0
-        }}></div>
-
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '850px', textShadow: '0 2px 12px rgba(0,0,0,0.5)' }}>
-          <Link to="/" style={{ 
-            display: 'inline-flex', 
-            alignItems: 'center', 
-            gap: '8px', 
-            color: '#E8F5E9', 
-            textDecoration: 'none', 
-            fontWeight: 700, 
-            marginBottom: '24px',
-            fontSize: '0.95rem',
-            padding: '8px 16px',
-            backgroundColor: 'rgba(255,255,255,0.1)',
-            borderRadius: '999px',
-            backdropFilter: 'blur(5px)',
-            transition: 'background 0.3s'
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.2)'}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)'}
-          >
-            <ArrowLeft size={16} /> Retour à l'accueil
-          </Link>
-          
-          <h1 style={{ color: 'white', marginBottom: '16px', fontSize: 'clamp(2.5rem, 5.5vw, 4.5rem)', lineHeight: 1.1 }}>
-            Transformation locale
-          </h1>
-          <p style={{ margin: '0 auto', fontSize: '1.25rem', color: '#E8F5E9', maxWidth: '680px', lineHeight: 1.6 }}>
-            Valorisons nos ressources locales : découvrez notre gamme de savons artisanaux, huiles pures pressées à froid et fertilisants bios.
-          </p>
-        </div>
-      </section>
+      {/* Hero Section Transformation (modifiable via l'admin → Contenus du site) */}
+      <PageHero
+        cle="transformation.hero"
+        style={{ minHeight: '400px', padding: '20px' }}
+        overlay="linear-gradient(135deg, rgba(46, 125, 50, 0.8) 0%, rgba(0, 131, 143, 0.6) 100%)"
+        defaut={{
+          badge: 'Transformation',
+          title: 'Transformation locale',
+          subtitle: 'Valorisons nos ressources locales : découvrez notre gamme de savons artisanaux, huiles pures pressées à froid et fertilisants bios.',
+          image: '/images/oil.jpg',
+        }}
+      >
+        <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#E8F5E9', textDecoration: 'none', fontWeight: 700, marginTop: '24px', fontSize: '0.95rem', padding: '8px 16px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '999px', backdropFilter: 'blur(5px)' }}>
+          <ArrowLeft size={16} /> Retour à l'accueil
+        </Link>
+      </PageHero>
 
       {/* Contenu principal */}
       <div className="container" style={{ marginTop: '50px' }}>

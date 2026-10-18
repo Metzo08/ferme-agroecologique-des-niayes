@@ -57,6 +57,21 @@ export const CREATE_TABLES = [
     "created_at"   TIMESTAMPTZ DEFAULT NOW()
   )`,
 
+  // Denrées alimentaires du Marché des Niayes (légumes, viandes, poissons, fruits…)
+  `CREATE TABLE IF NOT EXISTS "denrees" (
+    "id"             TEXT PRIMARY KEY,
+    "name"           TEXT NOT NULL,
+    "category"       TEXT DEFAULT 'Légumes',
+    "unite"          TEXT DEFAULT 'kg',
+    "price"          DOUBLE PRECISION DEFAULT 0,
+    "stock"          DOUBLE PRECISION DEFAULT 0,
+    "transportCost"  DOUBLE PRECISION DEFAULT 0,
+    "location"       TEXT DEFAULT 'both',
+    "image"          TEXT DEFAULT '',
+    "description"    TEXT DEFAULT '',
+    "created_at"     TIMESTAMPTZ DEFAULT NOW()
+  )`,
+
   `CREATE TABLE IF NOT EXISTS "commandes" (
     "id"               TEXT PRIMARY KEY,
     "nom_client"       TEXT DEFAULT '',
@@ -183,6 +198,12 @@ export const SOFT_MIGRATIONS = [
   `ALTER TABLE "commandes" ADD COLUMN IF NOT EXISTS "client_id" TEXT`,
   `ALTER TABLE "commandes" ADD COLUMN IF NOT EXISTS "email_client" TEXT DEFAULT ''`,
   `ALTER TABLE "commandes" ADD COLUMN IF NOT EXISTS "reference_paiement" TEXT DEFAULT ''`,
+  `ALTER TABLE "commandes" ADD COLUMN IF NOT EXISTS "delivery_mode" TEXT DEFAULT ''`,
+  `ALTER TABLE "commandes" ADD COLUMN IF NOT EXISTS "delivery_slot" TEXT DEFAULT ''`,
+  `ALTER TABLE "denrees" ADD COLUMN IF NOT EXISTS "date_recolte" TEXT DEFAULT ''`,
+  `ALTER TABLE "denrees" ADD COLUMN IF NOT EXISTS "dlc" TEXT DEFAULT ''`,
+  `ALTER TABLE "denrees" ADD COLUMN IF NOT EXISTS "featured" BOOLEAN DEFAULT false`,
+  `ALTER TABLE "denrees" ADD COLUMN IF NOT EXISTS "gallery" JSONB DEFAULT '[]'::jsonb`,
 ];
 
 // Rattachement d'un administrateur aux tables éditables (droits par rôle)
@@ -194,6 +215,7 @@ export const COLUMN_WHITELISTS = {
   equipements: ['name', 'category', 'price', 'stock', 'transportCost', 'location', 'image', 'description', 'specs'],
   formations: ['title', 'location', 'duration', 'date', 'price', 'availablePlaces', 'image', 'description'],
   camping_spots: ['name', 'type', 'price', 'capacity', 'location', 'image', 'description'],
+  denrees: ['name', 'category', 'unite', 'price', 'stock', 'transportCost', 'location', 'image', 'description', 'date_recolte', 'dlc', 'featured', 'gallery'],
   commandes: ['nom_client', 'telephone', 'items', 'total', 'statut_paiement', 'date'],
   reservations_camping: ['nom_client', 'telephone_client', 'email_client', 'date_debut', 'date_fin', 'statut_paiement', 'montant_total', 'emplacement_nom', 'ferme'],
   inscriptions_formations: ['nom_apprenant', 'telephone', 'email', 'formation_titre', 'statut_paiement', 'montant_paye'],
@@ -208,6 +230,6 @@ export const CONTENT_KEYS = [
   'home.hero', 'home.missions', 'home.stats',
   'nursery.hero', 'shop.hero', 'camping.hero', 'trainings.hero',
   'services.hero', 'farms.hero', 'partenariat.hero',
-  'pisciculture.hero', 'apiculture.hero', 'transformation.hero',
+  'pisciculture.hero', 'apiculture.hero', 'transformation.hero', 'marche.hero',
   'footer.contacts', 'general.phones', 'general.announcement',
 ];

@@ -17,6 +17,7 @@ const Navbar = () => {
     { name: 'Nos fermes', path: '/farms' },
     { name: 'Pépinière', path: '/nursery' },
     { name: 'Boutique', path: '/shop' },
+    { name: 'Marché', path: '/marche' },
     { name: 'Camping', path: '/camping' },
     { name: 'Services', path: '/services' },
     { name: 'Formations', path: '/trainings' },

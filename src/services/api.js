@@ -123,6 +123,7 @@ export const api = {
   equipment: crud('equipements'),
   trainings: crud('formations'),
   campingSpots: crud('camping_spots'),
+  denrees: crud('denrees'),
   orders: { ...adminPaged('commandes'), create: (data) => request('/orders', { method: 'POST', body: JSON.stringify(data) }) },
   reservations: { ...adminPaged('reservations_camping'), create: (data) => request('/reservations', { method: 'POST', body: JSON.stringify(data) }) },
   inscriptions: { ...adminPaged('inscriptions_formations'), create: (data) => request('/inscriptions', { method: 'POST', body: JSON.stringify(data) }) },

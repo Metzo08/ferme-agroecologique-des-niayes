@@ -26,6 +26,13 @@ const FALLBACK_CAMPING = [
   { id: 'c1', name: 'Emplacement nu sous les eucalyptus', type: 'Nu', price: 7500, capacity: 4, location: 'Mboro', image: '/images/camping_nu.jpg', description: 'Installez votre propre tente sur un sol sablonneux et herbeux, ombragé naturellement par nos eucalyptus géants.' },
 ];
 
+// Denrées alimentaires du Marché des Niayes (secours hors ligne uniquement)
+const FALLBACK_DENREES = [
+  { id: 'd1', name: 'Tomates fraîches des Niayes', category: 'Légumes', unite: 'kg', price: 1200, stock: 80, location: 'both', image: '/images/garden.jpg', date_recolte: new Date().toISOString().slice(0,10), dlc: '', featured: true, gallery: ['/images/garden.jpg','/images/ferme_1.jpeg'], description: 'Tomates cultivées en agroécologie sur nos parcelles de Mboro, récoltées à maturité le matin même.' },
+  { id: 'd4', name: 'Tilapia frais de nos étangs', category: 'Poissons', unite: 'kg', price: 3500, stock: 40, location: 'mboro', image: '/images/fish.jpg', date_recolte: new Date().toISOString().slice(0,10), dlc: '', featured: false, gallery: ['/images/fish.jpg','/images/aquaponics.jpg'], description: 'Tilapias élevés dans nos bassins de pisciculture, pêchés à la demande pour une fraîcheur optimale.' },
+  { id: 'd6', name: 'Miel pur des Niayes (pot 500g)', category: 'Produits de la ruche', unite: 'pot', price: 4500, stock: 45, location: 'mboro', image: '/images/honey.jpg', date_recolte: '', dlc: '', featured: false, gallery: ['/images/honey.jpg','/images/beehives.jpg'], description: 'Miel brut extrait à froid de nos ruches kényanes.' },
+];
+
 const loadCache = (key, fallback) => {
   try {
     const raw = localStorage.getItem(key);
@@ -46,6 +53,7 @@ export const AppProvider = ({ children }) => {
   const [equipment, setEquipment] = useState(() => loadCache('niayes_equipment', FALLBACK_EQUIPMENT));
   const [trainings, setTrainings] = useState(() => loadCache('niayes_trainings', FALLBACK_TRAININGS));
   const [campingSpots, setCampingSpots] = useState(() => loadCache('niayes_camping_spots', FALLBACK_CAMPING));
+  const [denrees, setDenrees] = useState(() => loadCache('niayes_denrees', FALLBACK_DENREES));
 
   // ─── Panier ───
   const [cart, setCart] = useState(() => loadCache('niayes_cart', []));
@@ -72,12 +80,14 @@ export const AppProvider = ({ children }) => {
         api.equipment.fetchAll(),
         api.trainings.fetchAll(),
         api.campingSpots.fetchAll(),
+        api.denrees.fetchAll(),
       ]);
       if (results[0].status === 'fulfilled') setPlants(results[0].value);
       if (results[1].status === 'fulfilled') setEquipment(results[1].value);
       if (results[2].status === 'fulfilled') setTrainings(results[2].value);
       if (results[3].status === 'fulfilled') setCampingSpots(results[3].value);
-      return results.every((r) => r.status === 'fulfilled');
+      if (results[4].status === 'fulfilled') setDenrees(results[4].value);
+      return results.slice(0, 4).every((r) => r.status === 'fulfilled');
     } finally {
       syncingRef.current = false;
     }
@@ -128,6 +138,7 @@ export const AppProvider = ({ children }) => {
   useEffect(() => { localStorage.setItem('niayes_equipment', JSON.stringify(equipment)); }, [equipment]);
   useEffect(() => { localStorage.setItem('niayes_trainings', JSON.stringify(trainings)); }, [trainings]);
   useEffect(() => { localStorage.setItem('niayes_camping_spots', JSON.stringify(campingSpots)); }, [campingSpots]);
+  useEffect(() => { localStorage.setItem('niayes_denrees', JSON.stringify(denrees)); }, [denrees]);
   useEffect(() => { localStorage.setItem('niayes_cart', JSON.stringify(cart)); }, [cart]);
 
   // ── Actions panier ──
@@ -156,6 +167,8 @@ export const AppProvider = ({ children }) => {
     const payload = {
       nom_client: customerInfo.name,
       telephone: customerInfo.phone,
+      delivery_mode: customerInfo.delivery_mode || '',
+      delivery_slot: customerInfo.delivery_slot || '',
       items: cart.map((i) => ({ id: i.id, qty: i.qty, itemType: i.itemType })),
     };
     const order = await api.orders.create(payload);
@@ -246,16 +259,19 @@ export const AppProvider = ({ children }) => {
   const adminAddEquipment = async (newEquip) => mutate(() => api.equipment.add(newEquip));
   const adminAddTraining = async (newTraining) => mutate(() => api.trainings.add(newTraining));
   const adminAddCampingSpot = async (newSpot) => mutate(() => api.campingSpots.add(newSpot));
+  const adminAddDenree = async (newDenree) => mutate(() => api.denrees.add(newDenree));
 
   const adminUpdatePlant = async (id, data) => mutate(() => api.plants.update(id, data));
   const adminUpdateEquipment = async (id, data) => mutate(() => api.equipment.update(id, data));
   const adminUpdateTraining = async (id, data) => mutate(() => api.trainings.update(id, data));
   const adminUpdateCampingSpot = async (id, data) => mutate(() => api.campingSpots.update(id, data));
+  const adminUpdateDenree = async (id, data) => mutate(() => api.denrees.update(id, data));
 
   const adminDeletePlant = async (id) => mutate(() => api.plants.remove(id));
   const adminDeleteEquipment = async (id) => mutate(() => api.equipment.remove(id));
   const adminDeleteTraining = async (id) => mutate(() => api.trainings.remove(id));
   const adminDeleteCampingSpot = async (id) => mutate(() => api.campingSpots.remove(id));
+  const adminDeleteDenree = async (id) => mutate(() => api.denrees.remove(id));
 
   // ── CMS éditorial : contenus modifiables (textes + photos) ──
   const [siteContent, setSiteContent] = useState(() => {
@@ -428,6 +444,7 @@ export const AppProvider = ({ children }) => {
         equipment,
         trainings,
         campingSpots,
+        denrees,
         cart,
         visitorCount,
         catalogReady,
@@ -451,14 +468,17 @@ export const AppProvider = ({ children }) => {
         adminAddEquipment,
         adminAddTraining,
         adminAddCampingSpot,
+        adminAddDenree,
         adminUpdatePlant,
         adminUpdateEquipment,
         adminUpdateTraining,
         adminUpdateCampingSpot,
+        adminUpdateDenree,
         adminDeletePlant,
         adminDeleteEquipment,
         adminDeleteTraining,
         adminDeleteCampingSpot,
+        adminDeleteDenree,
         loadAdminData,
         siteContent,
         getContent,

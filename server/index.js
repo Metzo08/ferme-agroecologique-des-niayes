@@ -276,6 +276,7 @@ createCrudRoutes('plantes', 'plantes');
 createCrudRoutes('equipements', 'equipements');
 createCrudRoutes('formations', 'formations');
 createCrudRoutes('camping_spots', 'camping_spots');
+createCrudRoutes('denrees', 'denrees');
 
 // Données clients : lecture admin (pagination) — écriture via endpoints métier dédiés
 app.get('/api/commandes', requireAuth, requireRight('commandes'), async (req, res) => {
@@ -361,6 +362,8 @@ app.post('/api/orders', async (req, res) => {
   try {
     const nom_client = cleanText(req.body?.nom_client, 120);
     const telephone = cleanPhone(req.body?.telephone);
+    const delivery_mode = cleanText(req.body?.delivery_mode, 30);
+    const delivery_slot = cleanText(req.body?.delivery_slot, 60);
     const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 50) : [];
     if (!nom_client || !telephone || items.length === 0) {
       return res.status(400).json({ error: 'Nom, téléphone et au moins un article sont requis.' });
@@ -371,7 +374,10 @@ app.post('/api/orders', async (req, res) => {
     let total = 0;
 
     for (const raw of items) {
-      const table = raw?.itemType === 'equipment' ? 'equipements' : 'plantes';
+      // Types d'articles du panier : plantes (défaut), matériel boutique, denrées alimentaires
+      const table = raw?.itemType === 'equipment' ? 'equipements'
+        : raw?.itemType === 'denree' ? 'denrees'
+        : 'plantes';
       const qty = Math.min(999, Math.max(1, parseInt(raw?.qty, 10) || 0));
       const { rows } = await client.query(
         `SELECT "id", "name", "price", "transportCost", "stock" FROM "${table}" WHERE "id" = $1 FOR UPDATE`,
@@ -389,9 +395,9 @@ app.post('/api/orders', async (req, res) => {
 
     const id = 'ORD_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
     await client.query(
-      `INSERT INTO "commandes" ("id", "nom_client", "telephone", "items", "total", "statut_paiement", "date")
-       VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7)`,
-      [id, nom_client, telephone, JSON.stringify(detailedItems), total, 'En attente', todayStr()]
+      `INSERT INTO "commandes" ("id", "nom_client", "telephone", "delivery_mode", "delivery_slot", "items", "total", "statut_paiement", "date")
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)`,
+      [id, nom_client, telephone, delivery_mode, delivery_slot, JSON.stringify(detailedItems), total, 'En attente', todayStr()]
     );
     await client.query('COMMIT');
     const payment = { id, total, statut_paiement: 'En attente' };

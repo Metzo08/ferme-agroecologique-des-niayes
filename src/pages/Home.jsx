@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import SEO from '../components/SEO';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppContext } from '../context/AppContext';
-import { MapPin, Sprout, Tent, Wrench, GraduationCap, ArrowRight, Star, Fish, Hexagon, Droplets } from 'lucide-react';
+import { MapPin, Sprout, Tent, Wrench, GraduationCap, ArrowRight, Star, Fish, Hexagon, Droplets, ShoppingBag } from 'lucide-react';
 import MapLocation from '../components/MapLocation';
 
 const Home = () => {
@@ -180,6 +180,7 @@ const Home = () => {
               { icon: <Hexagon size={36} color="#8E24AA" />, bg: '#F3E5F5', title: 'Apiculture', desc: 'Production de miel pur, pollinisation naturelle et protection des abeilles locales.', to: '/apiculture', linkColor: '#8E24AA', label: 'Découvrir' },
               { icon: <Fish size={36} color="#00838F" />, bg: '#E0F7FA', title: 'Pisciculture', desc: "Élevage de poissons respectueux de l'environnement et systèmes d'aquaponie.", to: '/pisciculture', linkColor: '#00838F', label: 'Découvrir' },
               { icon: <Droplets size={36} color="#2E7D32" />, bg: '#E8F5E9', title: 'Transformation', desc: 'Produits naturels locaux : savons organiques, huiles végétales et compostage bio.', to: '/transformation', linkColor: '#2E7D32', label: 'Découvrir' },
+              { icon: <ShoppingBag size={36} color="#00838F" />, bg: '#E0F7FA', title: 'Le Marché des Niayes', desc: 'Légumes, viandes, poissons, fruits et miel : nos denrées alimentaires fraîches, du champ à votre table.', to: '/marche', linkColor: '#00838F', label: 'Commander' },
             ].map((item, i) => (
               <div key={i} className="card text-center hover-scale" style={{ padding: '28px 20px', alignItems: 'center', border: 'none', boxShadow: '0 8px 24px rgba(0,0,0,0.05)' }}>
                 <div style={{ width: '72px', height: '72px', backgroundColor: item.bg, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>

@@ -182,7 +182,64 @@ const CAMPING_SPOTS = [
   },
 ];
 
-async function seedTable(client, table, rows) {
+const DENREES = [
+  {
+    id: 'd1', name: 'Tomates fraîches des Niayes', category: 'Légumes', unite: 'kg',
+    price: 1200, stock: 80, transportCost: 500, location: 'both', image: '/images/garden.jpg',
+    date_recolte: '2026-10-18', dlc: '', featured: true,
+    gallery: ['/images/garden.jpg', '/images/ferme_1.jpeg'],
+    description: 'Tomates cultivées en agroécologie sur nos parcelles de Mboro, récoltées à maturité le matin même. Sans pesticides de synthèse.',
+  },
+  {
+    id: 'd2', name: 'Laitues croquantes bio', category: 'Légumes', unite: 'pièce',
+    price: 500, stock: 120, transportCost: 0, location: 'mboro', image: '/images/garden.jpg',
+    date_recolte: '2026-10-18', dlc: '', featured: false,
+    gallery: ['/images/garden.jpg'],
+    description: "Laitues pousse et croque récoltées à la commande, irriguées à l'eau de puits recyclée.",
+  },
+  {
+    id: 'd3', name: 'Poulets fermiers élevés en plein air', category: 'Viandes', unite: 'kg',
+    price: 4500, stock: 30, transportCost: 1000, location: 'ngaparou', image: '/images/ferme_2.jpeg',
+    date_recolte: '2026-10-18', dlc: '', featured: true,
+    gallery: ['/images/ferme_2.jpeg', '/images/ferme_3.jpeg'],
+    description: 'Poulets élevés sans antibiotiques sur nos pâturages de Ngaparou, nourris aux céréales locales.',
+  },
+  {
+    id: 'd4', name: 'Tilapia frais de nos étangs', category: 'Poissons', unite: 'kg',
+    price: 3500, stock: 40, transportCost: 1000, location: 'mboro', image: '/images/fish.jpg',
+    date_recolte: '2026-10-18', dlc: '', featured: false,
+    gallery: ['/images/fish.jpg', '/images/aquaponics.jpg'],
+    description: 'Tilapias élevés dans nos bassins de pisciculture, pêchés à la demande pour une fraîcheur optimale.',
+  },
+  {
+    id: 'd5', name: 'Mangues Kent de saison', category: 'Fruits', unite: 'kg',
+    price: 1500, stock: 60, transportCost: 500, location: 'both', image: '/images/manguier_kent.jpg',
+    date_recolte: '2026-10-18', dlc: '', featured: false,
+    gallery: ['/images/manguier_kent.jpg'],
+    description: 'Mangues juteuses et sans fibres de nos vergers greffés, cueillies en pleine maturité.',
+  },
+  {
+    id: 'd6', name: 'Miel pur des Niayes (pot 500g)', category: 'Produits de la ruche', unite: 'pot',
+    price: 4500, stock: 45, transportCost: 0, location: 'mboro', image: '/images/honey.jpg',
+    date_recolte: '', dlc: '', featured: false,
+    gallery: ['/images/honey.jpg', '/images/beehives.jpg'],
+    description: "Miel brut extrait à froid de nos ruches kényanes, notes florales d'eucalyptus et de baobab.",
+  },
+  {
+    id: 'd7', name: 'Œufs fermiers élevés en plein air', category: 'Œufs & volailles', unite: 'pièce',
+    price: 200, stock: 400, transportCost: 0, location: 'both', image: '/images/ferme_4.jpeg',
+    date_recolte: '2026-10-18', dlc: '', featured: false,
+    gallery: ['/images/ferme_4.jpeg'],
+    description: 'Œufs frais de poules élevées en liberté, coquille non lavée pour conserver leur protection naturelle.',
+  },
+  {
+    id: 'd8', name: 'Épinards amarante frais', category: 'Légumes', unite: 'botte',
+    price: 300, stock: 90, transportCost: 0, location: 'mboro', image: '/images/garden.jpg',
+    date_recolte: '2026-10-18', dlc: '', featured: false,
+    gallery: ['/images/garden.jpg'],
+    description: "Feuilles tendres d'amarante, un légume-feuille local riche en fer et en protéines.",
+  },
+];(client, table, rows) {
   const cols = Object.keys(rows[0]);
   const setCols = cols.map((c) => `"${c}"`).join(', ');
   const placeholders = cols.map((_, i) => `$${i + 1}`).join(', ');
@@ -207,6 +264,7 @@ async function seed() {
       equipements: await seedTable(client, 'equipements', EQUIPMENT),
       formations: await seedTable(client, 'formations', TRAININGS),
       camping_spots: await seedTable(client, 'camping_spots', CAMPING_SPOTS),
+      denrees: await seedTable(client, 'denrees', DENREES),
     };
     for (const [table, inserted] of Object.entries(report)) {
       console.log(`  ✓ ${table} : ${inserted} ligne(s) insérée(s) (les doublons sont conservés).`);

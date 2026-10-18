@@ -2,6 +2,7 @@ import React, { useState, useContext, useEffect } from 'react';
 import { AppContext } from '../context/AppContext';
 import { loginAdmin, checkAdminToken, setAdminToken } from '../services/api';
 import { CMS_CONTENT } from '../data/cmsContent';
+import { compressImage, formatBytes } from '../utils/compressImage';
 import { 
   LayoutDashboard, Users, ShoppingBag, Tent, BookOpen, PlusCircle, 
   CheckCircle, Image, Globe, Tag, Heart, Droplets, Sun, Sparkles, RefreshCw, Upload, LogIn, LogOut,
@@ -11,11 +12,11 @@ import confetti from 'canvas-confetti';
 
 const Admin = () => {
   const { 
-    plants, equipment, trainings, campingSpots,
+    plants, equipment, trainings, campingSpots, denrees,
     campingReservations, trainingInscriptions, devisRequests, partenariatRequests, shopOrders, visitorCount,
-    adminAddPlant, adminAddEquipment, adminAddTraining, adminAddCampingSpot,
-    adminUpdatePlant, adminUpdateEquipment, adminUpdateTraining, adminUpdateCampingSpot,
-    adminDeletePlant, adminDeleteEquipment, adminDeleteTraining, adminDeleteCampingSpot,
+    adminAddPlant, adminAddEquipment, adminAddTraining, adminAddCampingSpot, adminAddDenree,
+    adminUpdatePlant, adminUpdateEquipment, adminUpdateTraining, adminUpdateCampingSpot, adminUpdateDenree,
+    adminDeletePlant, adminDeleteEquipment, adminDeleteTraining, adminDeleteCampingSpot, adminDeleteDenree,
     loadAdminData,
     siteContent, getContent, loadSiteContent, adminUpdateContent
   } = useContext(AppContext);
@@ -74,12 +75,14 @@ const Admin = () => {
   const [equipUploadMethod, setEquipUploadMethod] = useState('url');
   const [trainingUploadMethod, setTrainingUploadMethod] = useState('url');
   const [campingUploadMethod, setCampingUploadMethod] = useState('url');
+  const [denreeUploadMethod, setDenreeUploadMethod] = useState('url');
 
   // Clés de réinitialisation pour vider les champs file uncontrolled après soumission
   const [plantFileKey, setPlantFileKey] = useState(0);
   const [equipFileKey, setEquipFileKey] = useState(0);
   const [trainingFileKey, setTrainingFileKey] = useState(0);
   const [campingFileKey, setCampingFileKey] = useState(0);
+  const [denreeFileKey, setDenreeFileKey] = useState(0);
 
   // ── Onglet « Contenus du site » (CMS : textes, images, vidéos) ──
   const [contentCle, setContentCle] = useState(CMS_CONTENT[0].cle);
@@ -109,32 +112,19 @@ const Admin = () => {
     setContentForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  // Image locale → Base64 compressé (même logique que les formulaires produit)
-  const handleContentImageFile = (e) => {
+  // Image locale → Data URL compressée (WebP adaptatif, héros de page en grand format)
+  const handleContentImageFile = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new window.Image();
-      img.onload = () => {
-        const MAX_SIZE = 1600;
-        let width = img.width;
-        let height = img.height;
-        if (width > MAX_SIZE || height > MAX_SIZE) {
-          const ratio = Math.min(MAX_SIZE / width, MAX_SIZE / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-        const compressed = canvas.toDataURL('image/jpeg', 0.78);
-        handleContentField('image', compressed);
-      };
-      img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
+    try {
+      const result = await compressImage(file, { maxWidth: 1600, maxHeight: 1600, maxKB: 500 });
+      handleContentField('image', result.dataUrl);
+      setSuccessMsg(`Image de fond optimisée (${result.format}) : ${formatBytes(result.originalSize)} → ${formatBytes(result.compressedSize)} — le rendu reste net.`);
+      setTimeout(() => setSuccessMsg(''), 5000);
+    } catch {
+      setActionError("Impossible de traiter cette image. Essayez un autre fichier (JPG, PNG ou WebP).");
+      setTimeout(() => setActionError(''), 8000);
+    }
   };
 
   // Vidéo locale → Data URL (taille limitée : le stockage JSONB et les requêtes HTTP ne supportent pas de gros fichiers)
@@ -192,6 +182,12 @@ const Admin = () => {
     name: '', type: 'Nu', price: '', capacity: '', location: 'Mboro', image: '', description: ''
   });
 
+  const [denreeForm, setDenreeForm] = useState({
+    name: '', category: 'Légumes', unite: 'kg', price: '', stock: '', transportCost: '', location: 'both',
+    date_recolte: '', dlc: '', featured: false, gallery: [],
+    image: '', description: ''
+  });
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
@@ -221,6 +217,7 @@ const Admin = () => {
       equipements: equipment,
       formations: trainings,
       camping_spots: campingSpots,
+      denrees: denrees,
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -274,56 +271,26 @@ const Admin = () => {
     }, 4500);
   };
 
-  // Convertir et compresser le fichier local en Base64 Data URL léger via Canvas
-  const handleFileChange = (e, formType) => {
+  // Convertir et compresser le fichier local en Data URL légère (WebP adaptatif)
+  //via l'utilitaire partagé — le poids avant/après est affiché à l'admin.
+  const handleFileChange = async (e, formType) => {
     const file = e.target.files[0];
     if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new window.Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 600;
-        const MAX_HEIGHT = 600;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height = Math.round(height * (MAX_WIDTH / width));
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width = Math.round(width * (MAX_HEIGHT / height));
-            height = MAX_HEIGHT;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        // Quality 0.75 JPEG base64 (extrêmement léger ~25KB)
-        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
-
-        if (formType === 'plant') {
-          setPlantForm(prev => ({ ...prev, image: compressedBase64 }));
-        } else if (formType === 'equip') {
-          setEquipForm(prev => ({ ...prev, image: compressedBase64 }));
-        } else if (formType === 'training') {
-          setTrainingForm(prev => ({ ...prev, image: compressedBase64 }));
-        } else if (formType === 'camping') {
-          setCampingForm(prev => ({ ...prev, image: compressedBase64 }));
-        } else if (formType === 'edit') {
-          setEditingItem(prev => ({ ...prev, item: { ...prev.item, image: compressedBase64 } }));
-        }
-      };
-      img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
+    try {
+      const result = await compressImage(file, { maxWidth: 1000, maxHeight: 1000, maxKB: 250 });
+      const applyImage = (setter) => setter((prev) => ({ ...prev, image: result.dataUrl }));
+      if (formType === 'plant') applyImage(setPlantForm);
+      else if (formType === 'equip') applyImage(setEquipForm);
+      else if (formType === 'training') applyImage(setTrainingForm);
+      else if (formType === 'camping') applyImage(setCampingForm);
+      else if (formType === 'denree') applyImage(setDenreeForm);
+      else if (formType === 'edit') setEditingItem(prev => ({ ...prev, item: { ...prev.item, image: result.dataUrl } }));
+      setSuccessMsg(`Image optimisée (${result.format}) : ${formatBytes(result.originalSize)} → ${formatBytes(result.compressedSize)} (${result.width}×${result.height}px)`);
+      setTimeout(() => setSuccessMsg(''), 4000);
+    } catch {
+      setActionError("Impossible de traiter cette image. Essayez un autre fichier (JPG, PNG ou WebP).");
+      setTimeout(() => setActionError(''), 8000);
+    }
   };
 
   // Soumission des formulaires
@@ -441,6 +408,36 @@ const Admin = () => {
     });
   };
 
+  const handleAddDenree = (e) => {
+    e.preventDefault();
+    const denreeName = denreeForm.name;
+    runAdminAction(
+      () => adminAddDenree({
+        name: denreeForm.name,
+        category: denreeForm.category,
+        unite: denreeForm.unite,
+        price: parseFloat(denreeForm.price) || 0,
+        stock: parseFloat(denreeForm.stock) || 0,
+        transportCost: parseFloat(denreeForm.transportCost) || 0,
+        location: denreeForm.location,
+        date_recolte: denreeForm.date_recolte || '',
+        dlc: denreeForm.dlc || '',
+        featured: denreeForm.featured === true,
+        gallery: Array.isArray(denreeForm.gallery) ? denreeForm.gallery : [],
+        image: denreeForm.image || '/images/garden.jpg',
+        description: denreeForm.description
+      }),
+      `La denrée "${denreeName}" a été ajoutée au Marché des Niayes !`
+    ).then(() => {
+      setDenreeForm({
+        name: '', category: 'Légumes', unite: 'kg', price: '', stock: '', transportCost: '', location: 'both',
+        date_recolte: '', dlc: '', featured: false, gallery: [],
+        image: '', description: ''
+      });
+      setDenreeFileKey(prev => prev + 1);
+    });
+  };
+
   // Enregistrer les modifications d'un article édité
   const handleSaveEdit = (e) => {
     e.preventDefault();
@@ -451,12 +448,14 @@ const Admin = () => {
       equip: `L'équipement "${item.name}" a été mis à jour !`,
       training: `La formation "${item.title}" a été mise à jour !`,
       camping: `L'emplacement "${item.name}" a été mis à jour !`,
+      denree: `La denrée "${item.name}" a été mise à jour !`,
     };
     const updates = {
       plant: () => adminUpdatePlant(item.id, item),
       equip: () => adminUpdateEquipment(item.id, item),
       training: () => adminUpdateTraining(item.id, item),
       camping: () => adminUpdateCampingSpot(item.id, item),
+      denree: () => adminUpdateDenree(item.id, item),
     };
     runAdminAction(updates[type], messages[type]).then((ok) => {
       if (ok) setEditingItem(null);
@@ -471,6 +470,7 @@ const Admin = () => {
       equip: () => adminDeleteEquipment(id),
       training: () => adminDeleteTraining(id),
       camping: () => adminDeleteCampingSpot(id),
+      denree: () => adminDeleteDenree(id),
     };
     runAdminAction(deleters[type], `L'article "${name}" a été supprimé avec succès.`);
   };
@@ -600,6 +600,17 @@ const Admin = () => {
               }}
             >
               <PlusCircle size={18} /> Ajouter camping
+            </button>
+            <button
+              onClick={() => setActiveTab('denree')}
+              style={{
+                backgroundColor: activeTab === 'denree' ? '#00838F' : 'white',
+                color: activeTab === 'denree' ? 'white' : 'var(--text-charcoal)',
+                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
+                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+              }}
+            >
+              <ShoppingBag size={18} /> Ajouter une denrée
             </button>
             <button
               onClick={() => { setActiveTab('content'); fillContent(contentCle); }}
@@ -1472,6 +1483,212 @@ const Admin = () => {
             </form>
           </div>
         )}
+        {/* ── Formulaire d'ajout de denrée alimentaire (Marché) ── */}
+        {activeTab === 'denree' && (
+          <div className="card animate-fade" style={{ border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', padding: '40px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '20px', marginBottom: '32px' }}>
+              <ShoppingBag size={28} color="#00838F" />
+              <div>
+                <h2 style={{ margin: 0 }}>Ajouter une denrée alimentaire</h2>
+                <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  Légumes, viandes, poissons, fruits, œufs, miel… La denrée apparaît immédiatement sur la page « Le Marché des Niayes ».
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleAddDenree}>
+              <div className="grid-2" style={{ gap: '24px' }}>
+                <div className="form-group">
+                  <label className="form-label"><Tag size={16} style={{ marginRight: '6px' }} /> Nom de la denrée</label>
+                  <input
+                    type="text" className="form-control" placeholder="ex: Tomates fraîches des Niayes" required
+                    value={denreeForm.name} onChange={e => setDenreeForm({...denreeForm, name: e.target.value})}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Catégorie alimentaire</label>
+                  <select
+                    className="form-control" value={denreeForm.category}
+                    onChange={e => setDenreeForm({...denreeForm, category: e.target.value})}
+                  >
+                    <option value="Légumes">🥕 Légumes</option>
+                    <option value="Viandes">🍗 Viandes</option>
+                    <option value="Poissons">🐟 Poissons</option>
+                    <option value="Fruits">🥭 Fruits</option>
+                    <option value="Œufs & volailles">🥚 Œufs & volailles</option>
+                    <option value="Produits de la ruche">🍯 Produits de la ruche</option>
+                    <option value="Céréales & légumineuses">🌾 Céréales & légumineuses</option>
+                    <option value="Herbes & aromates">🌿 Herbes & aromates</option>
+                    <option value="Autres denrées">🧺 Autres denrées</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Unité de vente</label>
+                  <select
+                    className="form-control" value={denreeForm.unite}
+                    onChange={e => setDenreeForm({...denreeForm, unite: e.target.value})}
+                  >
+                    <option value="kg">Kilogramme (kg)</option>
+                    <option value="botte">Botte</option>
+                    <option value="pièce">Pièce</option>
+                    <option value="barquette">Barquette</option>
+                    <option value="pot">Pot</option>
+                    <option value="sac">Sac</option>
+                    <option value="litre">Litre</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Prix FCFA / unité</label>
+                  <input
+                    type="number" className="form-control" placeholder="ex: 1200" required min="0"
+                    value={denreeForm.price} onChange={e => setDenreeForm({...denreeForm, price: e.target.value})}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Quantité disponible (en unités de vente)</label>
+                  <input
+                    type="number" className="form-control" placeholder="ex: 50" required min="0" step="any"
+                    value={denreeForm.stock} onChange={e => setDenreeForm({...denreeForm, stock: e.target.value})}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label"><Truck size={16} style={{ marginRight: '6px' }} /> Frais de livraison (FCFA, 0 = gratuit)</label>
+                  <input
+                    type="number" className="form-control" placeholder="ex: 500" min="0"
+                    value={denreeForm.transportCost} onChange={e => setDenreeForm({...denreeForm, transportCost: e.target.value})}
+                  />
+                </div>
+
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                  <label className="form-label"><Globe size={16} style={{ marginRight: '6px' }} /> Ferme productrice</label>
+                  <select
+                    className="form-control" value={denreeForm.location}
+                    onChange={e => setDenreeForm({...denreeForm, location: e.target.value})}
+                  >
+                    <option value="both">Disponible sur les deux fermes (Mboro et Ngaparou)</option>
+                    <option value="mboro">Uniquement à la ferme de Mboro (Khondio)</option>
+                    <option value="ngaparou">Uniquement à la ferme de Ngaparou (Mbour)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Photo de la denrée */}
+              <div className="form-group" style={{ marginTop: '24px' }}>
+                <label className="form-label"><Image size={16} style={{ marginRight: '6px' }} /> Photo de la denrée (URL ou fichier local compressé automatiquement)</label>
+
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                  <button
+                    type="button" onClick={() => setDenreeUploadMethod('url')}
+                    style={{
+                      backgroundColor: denreeUploadMethod === 'url' ? 'var(--primary-light)' : 'white',
+                      color: denreeUploadMethod === 'url' ? 'var(--primary)' : 'var(--text-charcoal)',
+                      border: '1px solid var(--border-color)', borderRadius: '6px', padding: '6px 14px',
+                      fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer'
+                    }}
+                  >
+                    Lien URL de l'image
+                  </button>
+                  <button
+                    type="button" onClick={() => setDenreeUploadMethod('file')}
+                    style={{
+                      backgroundColor: denreeUploadMethod === 'file' ? 'var(--primary-light)' : 'white',
+                      color: denreeUploadMethod === 'file' ? 'var(--primary)' : 'var(--text-charcoal)',
+                      border: '1px solid var(--border-color)', borderRadius: '6px', padding: '6px 14px',
+                      fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px'
+                    }}
+                  >
+                    <Upload size={14} /> Téléverser un fichier local
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                  <div style={{ flexGrow: 1 }}>
+                    {denreeUploadMethod === 'url' ? (
+                      <input
+                        type="url" className="form-control" placeholder="Coller le lien de l'image (laisser vide pour photo par défaut)"
+                        value={denreeForm.image} onChange={e => setDenreeForm({...denreeForm, image: e.target.value})}
+                      />
+                    ) : (
+                      <input
+                        key={denreeFileKey}
+                        type="file" accept="image/*" className="form-control" style={{ padding: '8px 12px' }}
+                        onChange={e => handleFileChange(e, 'denree')}
+                      />
+                    )}
+                  </div>
+                  {denreeForm.image && (
+                    <div style={{ width: '56px', height: '56px', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--border-color)', flexShrink: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+                      <img src={denreeForm.image} alt="Aperçu" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="form-group" style={{ marginTop: '24px' }}>
+                <label className="form-label">Description de la denrée</label>
+                <textarea
+                  className="form-control" rows="3" required placeholder="Ex : Tomates cultivées en agroécologie, récoltées à maturité le matin même, sans pesticides de synthèse..."
+                  value={denreeForm.description} onChange={e => setDenreeForm({...denreeForm, description: e.target.value})}
+                ></textarea>
+              </div>
+
+              {/* ─── Fraîcheur & mise en avant ─── */}
+              <div className="form-group" style={{ marginTop: '24px', backgroundColor: '#F0F7F4', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+                  <Sparkles size={16} color="#00838F" />
+                  <span style={{ fontWeight: 800, color: '#00838F', fontSize: '0.95rem' }}>Récolte & mise en avant</span>
+                </div>
+                <div className="grid-2" style={{ gap: '16px' }}>
+                  <div className="form-group">
+                    <label className="form-label">Date de récolte</label>
+                    <input
+                      type="date" className="form-control"
+                      value={denreeForm.date_recolte} onChange={e => setDenreeForm({...denreeForm, date_recolte: e.target.value})}
+                    />
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>Laissez vide si non applicable.</p>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Date limite de consommation (DLC)</label>
+                    <input
+                      type="date" className="form-control"
+                      value={denreeForm.dlc} onChange={e => setDenreeForm({...denreeForm, dlc: e.target.value})}
+                    />
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>Optionnel selon la denrée.</p>
+                  </div>
+                </div>
+                <div className="form-group" style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <input
+                    type="checkbox" checked={denreeForm.featured === true} onChange={e => setDenreeForm({...denreeForm, featured: e.target.checked})}
+                    style={{ width: '18px', height: '18px', accentColor: '#00838F' }}
+                  />
+                  <label style={{ margin: 0, fontWeight: 700, color: 'var(--text-charcoal)', cursor: 'pointer' }}>
+                    Mettre en avant comme « Produit du moment » sur le Marché
+                  </label>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Photos supplémentaires de la galerie (URLs séparées par une virgule)</label>
+                  <textarea
+                    className="form-control" rows="2"
+                    placeholder="https://…/photo1.jpg, https://…/photo2.jpg"
+                    value={Array.isArray(denreeForm.gallery) ? denreeForm.gallery.join(', ') : ''}
+                    onChange={e => setDenreeForm({...denreeForm, gallery: e.target.value.split(',').map(u => u.trim()).filter(Boolean)})}
+                  ></textarea>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>La première photo de la galerie s'affiche en vignette sur la fiche produit.</p>
+                </div>
+              </div>
+
+              <button type="submit" className="btn" style={{ backgroundColor: '#00838F', color: 'white', marginTop: '32px', width: '100%', padding: '14px', fontSize: '1.05rem', display: 'flex', justifyContent: 'center', gap: '8px', boxShadow: '0 6px 18px rgba(0,131,143,0.25)' }}>
+                <Sparkles size={20} /> Publier la denrée sur le Marché
+              </button>
+            </form>
+          </div>
+        )}
+
         {/* ── Onglet Gestion du Catalogue (Tab 5) ── */}
         {activeTab === 'manage' && (
           <div className="card animate-fade" style={{ border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', padding: '32px' }}>
@@ -1525,6 +1742,16 @@ const Admin = () => {
                   }}
                 >
                   Camping ({campingSpots.length})
+                </button>
+                <button
+                  onClick={() => setManageSubTab('denree')}
+                  style={{
+                    backgroundColor: manageSubTab === 'denree' ? '#00838F' : '#F0F0F0',
+                    color: manageSubTab === 'denree' ? 'white' : 'var(--text-charcoal)',
+                    border: 'none', borderRadius: '6px', padding: '8px 16px', fontWeight: 700, cursor: 'pointer'
+                  }}
+                >
+                  Denrées ({denrees.length})
                 </button>
               </div>
             </div>
@@ -1699,6 +1926,64 @@ const Admin = () => {
                   </tbody>
                 </table>
               </div>
+            )}
+
+            {/* LISTE DES DENRÉES ALIMENTAIRES */}
+            {manageSubTab === 'denree' && (
+              denrees.length === 0 ? (
+                <div className="card text-center" style={{ padding: '48px', border: 'none', backgroundColor: 'var(--bg-sand)' }}>
+                  <ShoppingBag size={48} color="var(--text-muted)" style={{ marginBottom: '16px' }} />
+                  <h3 style={{ marginBottom: '12px' }}>Aucune denrée publiée</h3>
+                  <p style={{ color: 'var(--text-muted)', marginBottom: '20px' }}>
+                    Utilisez l'onglet « Ajouter une denrée » pour publier vos premiers produits alimentaires sur le Marché des Niayes.
+                  </p>
+                  <button className="btn btn-primary" onClick={() => setActiveTab('denree')}>
+                    <PlusCircle size={18} style={{ marginRight: '6px' }} /> Ajouter une denrée
+                  </button>
+                </div>
+              ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                  <thead>
+                    <tr style={{ textAlign: 'left', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>
+                      <th style={{ padding: '12px' }}>Photo</th>
+                      <th style={{ padding: '12px' }}>Nom de la denrée</th>
+                      <th style={{ padding: '12px' }}>Catégorie</th>
+                      <th style={{ padding: '12px' }}>Prix / unité</th>
+                      <th style={{ padding: '12px' }}>Stock</th>
+                      <th style={{ padding: '12px' }}>Ferme</th>
+                      <th style={{ padding: '12px', textAlign: 'right' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {denrees.map(d => (
+                      <tr key={d.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                        <td style={{ padding: '12px' }}>
+                          <img src={d.image} alt={d.name} onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/garden.jpg'; }} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px' }} />
+                        </td>
+                        <td style={{ padding: '12px', fontWeight: 700 }}>{d.name}</td>
+                        <td style={{ padding: '12px' }}>{d.category}</td>
+                        <td style={{ padding: '12px', fontWeight: 700, color: '#00838F' }}>{d.price.toLocaleString('fr-FR')} F / {d.unite || 'kg'}</td>
+                        <td style={{ padding: '12px' }}>
+                          <span className="badge" style={{ backgroundColor: d.stock > 0 ? '#E8F5E9' : '#FFEBEE', color: d.stock > 0 ? '#2E7D32' : '#C62828' }}>
+                            {d.stock > 0 ? `${d.stock} ${d.unite || 'u.'}` : 'Rupture'}
+                          </span>
+                        </td>
+                        <td style={{ padding: '12px' }}>{d.location === 'both' ? 'Les 2 fermes' : (d.location === 'mboro' ? 'Mboro' : 'Ngaparou')}</td>
+                        <td style={{ padding: '12px', textAlign: 'right' }}>
+                          <button onClick={() => setEditingItem({ item: { ...d }, type: 'denree' })} style={{ border: 'none', backgroundColor: '#E3F2FD', color: '#1565C0', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, marginRight: '8px' }}>
+                            <Edit size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Éditer
+                          </button>
+                          <button onClick={() => handleDeleteItem(d.id, d.name, 'denree')} style={{ border: 'none', backgroundColor: '#FFEBEE', color: '#C62828', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}>
+                            <Trash2 size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Supprimer
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              )
             )}
           </div>
         )}
@@ -1904,18 +2189,58 @@ const Admin = () => {
                   </div>
 
                   {/* Stock ou Places disponibles */}
-                  {(editingItem.type === 'plant' || editingItem.type === 'equip') && (
+                  {(editingItem.type === 'plant' || editingItem.type === 'equip' || editingItem.type === 'denree') && (
                     <div className="form-group">
                       <label className="form-label">Stock disponible</label>
                       <input
-                        type="number" className="form-control" required min="0"
+                        type="number" className="form-control" required min="0" step="any"
                         value={editingItem.item.stock || 0}
-                        onChange={e => setEditingItem(prev => ({ ...prev, item: { ...prev.item, stock: parseInt(e.target.value) || 0 } }))}
+                        onChange={e => setEditingItem(prev => ({ ...prev, item: { ...prev.item, stock: parseFloat(e.target.value) || 0 } }))}
                       />
                     </div>
                   )}
 
-                  {(editingItem.type === 'plant' || editingItem.type === 'equip') && (
+                  {editingItem.type === 'denree' && (
+                    <div className="form-group">
+                      <label className="form-label">Unité de vente</label>
+                      <select
+                        className="form-control"
+                        value={editingItem.item.unite || 'kg'}
+                        onChange={e => setEditingItem(prev => ({ ...prev, item: { ...prev.item, unite: e.target.value } }))}
+                      >
+                        <option value="kg">Kilogramme (kg)</option>
+                        <option value="botte">Botte</option>
+                        <option value="pièce">Pièce</option>
+                        <option value="barquette">Barquette</option>
+                        <option value="pot">Pot</option>
+                        <option value="sac">Sac</option>
+                        <option value="litre">Litre</option>
+                      </select>
+                    </div>
+                  )}
+
+                  {editingItem.type === 'denree' && (
+                    <div className="form-group">
+                      <label className="form-label">Catégorie alimentaire</label>
+                      <select
+                        className="form-control"
+                        value={editingItem.item.category || 'Légumes'}
+                        onChange={e => setEditingItem(prev => ({ ...prev, item: { ...prev.item, category: e.target.value } }))}
+                      >
+                        <option value="Légumes">🥕 Légumes</option>
+                        <option value="Viandes">🍗 Viandes</option>
+                        <option value="Poissons">🐟 Poissons</option>
+                        <option value="Fruits">🥭 Fruits</option>
+                        <option value="Œufs & volailles">🥚 Œufs & volailles</option>
+                        <option value="Produits de la ruche">🍯 Produits de la ruche</option>
+                        <option value="Céréales & légumineuses">🌾 Céréales & légumineuses</option>
+                        <option value="Herbes & aromates">🌿 Herbes & aromates</option>
+                        <option value="Autres denrées">🧺 Autres denrées</option>
+                      </select>
+                    </div>
+                  )}
+
+                  {(editingItem.type === 'plant' || editingItem.type === 'equip' || editingItem.type === 'denree') && (
                     <div className="form-group">
                       <label className="form-label"><Truck size={16} style={{ marginRight: '4px' }} /> Frais de transport (FCFA)</label>
                       <input

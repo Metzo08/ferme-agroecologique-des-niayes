@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
 import { Link } from 'react-router-dom';
 import { 
   Hexagon, Droplets, Leaf, ArrowLeft, GraduationCap, 
@@ -40,62 +41,22 @@ const Apiculture = () => {
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
       <SEO title="Apiculture" description="Production de miel bio et services de pollinisation. Découvrez nos ruches écologiques et nos produits de la ruche de haute qualité." keywords="apiculture Sénégal, miel bio, ruche écologique, pollinisation" />
       
-      {/* Hero Section Apiculture */}
-      <section style={{ 
-        position: 'relative', 
-        height: '50vh', 
-        minHeight: '400px',
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '20px',
-        color: 'white',
-        backgroundImage: 'url("/images/honey.jpg")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}>
-        {/* Overlay premium ambré/or */}
-        <div style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          background: 'linear-gradient(135deg, rgba(230, 81, 0, 0.75) 0%, rgba(142, 36, 170, 0.55) 100%)',
-          zIndex: 0
-        }}></div>
-
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '850px', textShadow: '0 2px 12px rgba(0,0,0,0.5)' }}>
-          <Link to="/" style={{ 
-            display: 'inline-flex', 
-            alignItems: 'center', 
-            gap: '8px', 
-            color: '#FFF3E0', 
-            textDecoration: 'none', 
-            fontWeight: 700, 
-            marginBottom: '24px',
-            fontSize: '0.95rem',
-            padding: '8px 16px',
-            backgroundColor: 'rgba(255,255,255,0.1)',
-            borderRadius: '999px',
-            backdropFilter: 'blur(5px)',
-            transition: 'background 0.3s'
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.2)'}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)'}
-          >
-            <ArrowLeft size={16} /> Retour à l'accueil
-          </Link>
-          
-          <h1 style={{ color: 'white', marginBottom: '16px', fontSize: 'clamp(2.5rem, 5.5vw, 4.5rem)', lineHeight: 1.1 }}>
-            Apiculture Écoresponsable
-          </h1>
-          <p style={{ margin: '0 auto', fontSize: '1.25rem', color: '#FFF3E0', maxWidth: '680px', lineHeight: 1.6 }}>
-            Découvrez notre démarche de protection des abeilles, de pollinisation naturelle et notre miel sauvage d'excellence récolté à Mboro.
-          </p>
-        </div>
-      </section>
+      {/* Hero Section Apiculture (modifiable via l'admin → Contenus du site) */}
+      <PageHero
+        cle="apiculture.hero"
+        style={{ minHeight: '400px', padding: '20px' }}
+        overlay="linear-gradient(135deg, rgba(230, 81, 0, 0.75) 0%, rgba(142, 36, 170, 0.55) 100%)"
+        defaut={{
+          badge: 'Apiculture',
+          title: 'Apiculture Écoresponsable',
+          subtitle: "Découvrez notre démarche de protection des abeilles, de pollinisation naturelle et notre miel sauvage d'excellence récolté à Mboro.",
+          image: '/images/honey.jpg',
+        }}
+      >
+        <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#FFF3E0', textDecoration: 'none', fontWeight: 700, marginTop: '24px', fontSize: '0.95rem', padding: '8px 16px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '999px', backdropFilter: 'blur(5px)' }}>
+          <ArrowLeft size={16} /> Retour à l'accueil
+        </Link>
+      </PageHero>
 
       {/* Contenu principal */}
       <div className="container" style={{ marginTop: '50px' }}>

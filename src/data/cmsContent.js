@@ -103,6 +103,17 @@ export const CMS_CONTENT = [
     defaut: { badge: 'Transformation', title: '', subtitle: '', image: '' },
   },
   {
+    cle: 'marche.hero',
+    label: 'Marché (denrées alimentaires) — Bannière',
+    type: 'hero',
+    defaut: {
+      badge: '🛒 Frais & local',
+      title: 'Le Marché des Niayes',
+      subtitle: "Légumes, viandes, poissons, fruits et produits de la récolte : toutes nos denrées alimentaires fraîches, cultivées et élevées en agroécologie à Mboro et Ngaparou.",
+      image: '/images/garden.jpg',
+    },
+  },
+  {
     cle: 'home.missions',
     label: 'Accueil — Section missions',
     type: 'json',

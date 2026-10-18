@@ -30,6 +30,7 @@ const Nursery = lazyRetry(() => import('./pages/Nursery'), 'nursery');
 const Camping = lazyRetry(() => import('./pages/Camping'), 'camping');
 const Farms = lazyRetry(() => import('./pages/Farms'), 'farms');
 const Shop = lazyRetry(() => import('./pages/Shop'), 'shop');
+const Marche = lazyRetry(() => import('./pages/Marche'), 'marche');
 const Services = lazyRetry(() => import('./pages/Services'), 'services');
 const Trainings = lazyRetry(() => import('./pages/Trainings'), 'trainings');
 const Admin = lazyRetry(() => import('./pages/Admin'), 'admin');
@@ -78,6 +79,7 @@ function App() {
                 <Route path="/farms" element={<Farms />} />
                 <Route path="/nursery" element={<Nursery />} />
                 <Route path="/shop" element={<Shop />} />
+                <Route path="/marche" element={<Marche />} />
                 <Route path="/camping" element={<Camping />} />
                 <Route path="/services" element={<Services />} />
                 <Route path="/trainings" element={<Trainings />} />

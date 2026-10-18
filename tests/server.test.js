@@ -75,14 +75,14 @@ describe('payments.js', () => {
 
 describe('schema.js', () => {
   it('COLUMN_WHITELISTS protège chaque table modifiable', () => {
-    for (const table of ['plantes', 'equipements', 'formations', 'camping_spots']) {
+    for (const table of ['plantes', 'equipements', 'formations', 'camping_spots', 'denrees']) {
       expect(Array.isArray(COLUMN_WHITELISTS[table])).toBe(true);
       expect(COLUMN_WHITELISTS[table]).not.toContain('id');
       expect(COLUMN_WHITELISTS[table]).not.toContain('created_at');
     }
   });
   it('les clés CMS couvrent toutes les pages du site', () => {
-    for (const key of ['home.hero', 'nursery.hero', 'shop.hero', 'footer.contacts', 'general.phones']) {
+    for (const key of ['home.hero', 'nursery.hero', 'shop.hero', 'marche.hero', 'footer.contacts', 'general.phones']) {
       expect(CONTENT_KEYS).toContain(key);
     }
   });

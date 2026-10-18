@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
 import { AppContext } from '../context/AppContext';
 import { 
   ShoppingCart, Tag, Filter, CheckCircle, 
@@ -55,42 +56,27 @@ const Shop = () => {
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
       <SEO title="Boutique & Équipements" description="Vente de matériel agricole, engrais organiques, compost, biochar et systèmes d’irrigation pour l’agriculture écologique au Sénégal." keywords="matériel agricole Sénégal, engrais bio, compost, biochar, irrigation, outillage" />
 
-      {/* ─── HERO SECTION ─── */}
-      <section style={{
-        position: 'relative',
-        height: '55vh',
-        minHeight: '420px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '20px',
-        color: 'white',
-        backgroundImage: 'url("/images/irrigation.jpg")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}>
-        <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: 'linear-gradient(135deg, rgba(21, 101, 192, 0.82) 0%, rgba(27, 94, 32, 0.65) 100%)', zIndex: 0 }}></div>
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '860px', textShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
-          <span className="badge" style={{ backgroundColor: 'var(--accent)', color: 'white', marginBottom: '20px', fontSize: '0.9rem', padding: '7px 20px', letterSpacing: '1px', display: 'inline-block' }}>
-            Produits locaux &amp; équipements
-          </span>
-          <h1 style={{ color: 'white', marginBottom: '20px', fontSize: 'clamp(2.5rem, 5.5vw, 4.5rem)', lineHeight: 1.1 }}>
-            Boutique Agricole
-          </h1>
-          <p style={{ margin: '0 auto', fontSize: '1.2rem', color: '#BBDEFB', maxWidth: '680px', lineHeight: 1.7 }}>
-            Équipements professionnels, matières organiques, semences bio et produits transformés de nos fermes. Tout pour cultiver durablement.
-          </p>
-          <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a href="#catalogue-shop" className="btn btn-accent" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <ShoppingCart size={18} /> Voir les produits
-            </a>
-            <Link to="/nursery" className="btn" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', border: '1px solid white', color: 'white', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              Voir la pépinière
-            </Link>
-          </div>
+      {/* ─── HERO SECTION (modifiable via l'admin → Contenus du site) ─── */}
+      <PageHero
+        cle="shop.hero"
+        style={{ minHeight: '55vh', padding: '40px 20px' }}
+        overlay="linear-gradient(135deg, rgba(21, 101, 192, 0.82) 0%, rgba(27, 94, 32, 0.65) 100%)"
+        defaut={{
+          badge: 'Produits locaux & équipements',
+          title: 'Boutique Agricole',
+          subtitle: 'Équipements professionnels, matières organiques, semences bio et produits transformés de nos fermes. Tout pour cultiver durablement.',
+          image: '/images/irrigation.jpg',
+        }}
+      >
+        <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <a href="#catalogue-shop" className="btn btn-accent" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <ShoppingCart size={18} /> Voir les produits
+          </a>
+          <Link to="/nursery" className="btn" style={{ padding: '14px 32px', borderRadius: '999px', fontSize: '1rem', border: '1px solid white', color: 'white', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            Voir la pépinière
+          </Link>
         </div>
-      </section>
+      </PageHero>
 
       <div className="container" style={{ marginTop: '60px' }}>
 

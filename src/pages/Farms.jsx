@@ -6,7 +6,7 @@ import { MapPin, CheckCircle, Leaf, Phone } from 'lucide-react';
 import MapLocation from '../components/MapLocation';
 
 const Farms = () => {
-  const { activeFermeFilter } = useContext(AppContext);
+  const { activeFermeFilter, getContent } = useContext(AppContext);
   const location = useLocation();
 
   // Détection du hash pour défiler automatiquement (ex: #pisciculture)
@@ -72,6 +72,15 @@ const Farms = () => {
           }
         };
         const cfg = heroConfig[activeFermeFilter] || heroConfig.all;
+        // Les textes et l'image restent modifiables depuis l'admin (Contenus du site)
+        const cmsHero = getContent('farms.hero', {});
+        const hero = {
+          ...cfg,
+          badge: cmsHero.badge || cfg.badge,
+          title: cmsHero.title || cfg.title,
+          subtitle: cmsHero.subtitle || cfg.subtitle,
+          image: cmsHero.image || cfg.image,
+        };
         return (
           <section style={{ 
             position: 'relative',
@@ -83,7 +92,7 @@ const Farms = () => {
             padding: '60px 20px',
             color: 'white',
             overflow: 'hidden',
-            backgroundImage: `url("${cfg.image}")`,
+            backgroundImage: `url("${hero.image}")`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}>
@@ -106,12 +115,12 @@ const Farms = () => {
                 marginBottom: '20px',
                 letterSpacing: '0.5px',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.25)'
-              }}>{cfg.badge}</span>
+              }}>{hero.badge}</span>
               <h1 style={{ color: 'white', marginBottom: '16px', fontSize: 'clamp(2.4rem, 5vw, 4.2rem)', lineHeight: 1.15 }}>
-                {cfg.title}
+                {hero.title}
               </h1>
               <p style={{ margin: '0 auto 32px', fontSize: '1.15rem', color: 'rgba(255,255,255,0.93)', maxWidth: '680px', lineHeight: 1.7 }}>
-                {cfg.subtitle}
+                {hero.subtitle}
               </p>
               {/* Statistiques rapides */}
               <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>

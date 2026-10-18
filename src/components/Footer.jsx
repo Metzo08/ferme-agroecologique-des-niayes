@@ -50,6 +50,8 @@ const Footer = () => {
               {[
                 { to: '/farms', label: 'Découvrir nos fermes' },
                 { to: '/nursery', label: 'Catalogue pépinière' },
+                { to: '/shop', label: 'Boutique agricole' },
+                { to: '/marche', label: 'Le Marché (denrées alimentaires)' },
                 { to: '/trainings', label: 'Formations pratiques' },
                 { to: '/camping', label: 'Réservation camping' },
                 { to: '/services', label: 'Aménagement & devis' },
