@@ -19,17 +19,17 @@ const Shop = () => {
   // Galerie de photos thématiques boutique agricole
   const photos = [
     {
-      url: '/images/irrigation.jpg',
+      url: '/images/irrigation.webp',
       title: 'Outils manuels certifiés bio',
       desc: 'Nos outils sont sélectionnés pour leur durabilité et leur ergonomie, adaptés aux sols sableux et latéritiques des Niayes.'
     },
     {
-      url: '/images/compost.jpg',
+      url: '/images/compost.webp',
       title: 'Compost organique maison',
       desc: 'Fabriqué sur nos fermes à partir de déchets végétaux et de fumier de volaille, notre compost enrichit durablement vos sols.'
     },
     {
-      url: '/images/honey.jpg',
+      url: '/images/honey.webp',
       title: 'Miel pur de nos ruches',
       desc: "Notre miel brut d'eucalyptus des Niayes est extrait à froid pour préserver toutes ses enzymes et ses bienfaits naturels."
     }
@@ -65,7 +65,7 @@ const Shop = () => {
           badge: 'Produits locaux & équipements',
           title: 'Boutique Agricole',
           subtitle: 'Équipements professionnels, matières organiques, semences bio et produits transformés de nos fermes. Tout pour cultiver durablement.',
-          image: '/images/irrigation.jpg',
+          image: '/images/irrigation.webp',
         }}
       >
         <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -102,7 +102,7 @@ const Shop = () => {
           </div>
           <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', height: '440px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', position: 'relative' }}>
              <img
-              src="/images/compost.jpg"
+              src="/images/compost.webp"
               alt="Compost organique"
               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
               onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
@@ -233,7 +233,7 @@ const Shop = () => {
                       <img 
                         src={item.image} 
                         alt={item.name} 
-                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/irrigation.jpg'; }}
+                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/irrigation.webp'; }}
                         style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
                         onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.06)'}
                         onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}

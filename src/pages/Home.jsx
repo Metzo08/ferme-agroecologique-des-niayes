@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import SEO from '../components/SEO';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppContext } from '../context/AppContext';
-import { MapPin, Sprout, Tent, Wrench, GraduationCap, ArrowRight, Star, Fish, Hexagon, Droplets, ShoppingBag } from 'lucide-react';
+import { MapPin, Sprout, Tent, Wrench, GraduationCap, ArrowRight, Fish, Hexagon, Droplets, ShoppingBag } from 'lucide-react';
 import MapLocation from '../components/MapLocation';
 
 const Home = () => {
@@ -217,7 +217,7 @@ const Home = () => {
                 zIndex: 0
               }} />
               <img
-                src="/images/abdou_karim_mbengue.jpeg"
+                src="/images/abdou_karim_mbengue.webp"
                 alt="Abdou Karim Mbengue, fondateur des Fermes des Niayes"
                 style={{
                   width: '100%',
@@ -283,10 +283,10 @@ const Home = () => {
             <h3 style={{ textAlign: 'center', marginBottom: '28px', color: 'var(--text-charcoal)' }}>La ferme en images</h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
               {[
-                { src: '/images/ferme_1.jpeg', alt: 'Vue de la ferme des Niayes' },
-                { src: '/images/ferme_2.jpeg', alt: 'Cultures agroécologiques' },
-                { src: '/images/ferme_3.jpeg', alt: 'Espaces verts des Niayes' },
-                { src: '/images/ferme_4.jpeg', alt: 'Activités de la ferme' },
+                { src: '/images/ferme_1.webp', alt: 'Vue de la ferme des Niayes' },
+                { src: '/images/ferme_2.webp', alt: 'Cultures agroécologiques' },
+                { src: '/images/ferme_3.webp', alt: 'Espaces verts des Niayes' },
+                { src: '/images/ferme_4.webp', alt: 'Activités de la ferme' },
               ].map((photo, i) => (
                 <div key={i} className="hover-scale" style={{ borderRadius: '14px', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.08)' }}>
                   <img

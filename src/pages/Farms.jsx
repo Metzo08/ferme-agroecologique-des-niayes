@@ -231,7 +231,7 @@ const Farms = () => {
             <div className="grid-2" style={{ alignItems: 'center', gap: 0 }}>
               <div style={{ position: 'relative', height: '100%', minHeight: '350px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                 <img 
-                  src="/images/aquaponics.jpg" 
+                  src="/images/aquaponics.webp" 
                   alt="Bassins d'aquaponie et pisciculture" 
                   style={{ width: '100%', height: '100%', objectFit: 'cover', flex: 1 }} 
                 />

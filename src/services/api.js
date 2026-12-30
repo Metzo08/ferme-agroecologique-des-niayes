@@ -71,12 +71,13 @@ export const clientApi = {
 };
 
 async function request(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json' };
-  if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (adminToken && !headers['Authorization']) headers['Authorization'] = `Bearer ${adminToken}`;
+  if (clientToken && path === '/orders') headers['X-Client-Token'] = clientToken;
 
   let res;
   try {
-    res = await fetch(`${BASE}${path}`, { headers, ...options });
+    res = await fetch(`${BASE}${path}`, { ...options, headers });
   } catch {
     throw new Error('Serveur injoignable. Vérifiez votre connexion ou réessayez plus tard.');
   }

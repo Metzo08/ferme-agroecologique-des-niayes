@@ -2,7 +2,7 @@ import React, { useContext, useState } from 'react';
 import SEO from '../components/SEO';
 import PageHero from '../components/PageHero';
 import { AppContext } from '../context/AppContext';
-import { Tent, ShieldCheck, MapPin, Calendar, Users, Info } from 'lucide-react';
+import { Tent, ShieldCheck, Calendar, Users, Info } from 'lucide-react';
 import PaymentSimulator from '../components/PaymentSimulator';
 
 const Camping = () => {

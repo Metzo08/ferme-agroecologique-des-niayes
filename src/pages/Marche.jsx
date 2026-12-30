@@ -32,6 +32,12 @@ const Marche = () => {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
+
+  const openProductModal = (item) => {
+    setActiveGalleryIdx(0);
+    setSelectedProduct(item);
+  };
 
   const siteDenrees = (Array.isArray(denrees) ? denrees : []).filter((item) =>
     activeFermeFilter === 'all' || item.location === 'both' || item.location === activeFermeFilter
@@ -71,7 +77,7 @@ const Marche = () => {
           badge: '🛒 Frais & local',
           title: 'Le Marché des Niayes',
           subtitle: "Légumes, viandes, poissons, fruits et produits de la récolte : toutes nos denrées alimentaires fraîches, cultivées et élevées en agroécologie à Mboro et Ngaparou.",
-          image: '/images/garden.jpg',
+          image: '/images/garden.webp',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -123,7 +129,7 @@ const Marche = () => {
           </div>
           <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', height: '440px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)' }}>
             <img
-              src="/images/ferme_1.jpeg"
+              src="/images/ferme_1.webp"
               alt="Récolte fraîche des Fermes des Niayes"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
@@ -211,10 +217,10 @@ const Marche = () => {
                 <div key={item.id} className="card hover-scale" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', border: 'none', boxShadow: '0 8px 24px rgba(0,0,0,0.05)' }}>
                   <div className="card-img-wrapper" style={{ height: '200px', position: 'relative' }}>
                     <img
-                      src={item.image || '/images/garden.jpg'}
+                      src={item.image || '/images/garden.webp'}
                       alt={item.name}
                       className="card-img"
-                      onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/garden.jpg'; }}
+                      onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/garden.webp'; }}
                     />
                     <span style={{
                       position: 'absolute', top: '12px', left: '12px',
@@ -244,7 +250,7 @@ const Marche = () => {
                     )}
                   </div>
                   <div className="card-body" style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, padding: '20px' }}>
-                    <h4 style={{ marginBottom: '10px', fontSize: '1.1rem', color: 'var(--text-charcoal)', lineHeight: '1.3', cursor: 'pointer' }} onClick={() => setSelectedProduct(item)}>
+                    <h4 style={{ marginBottom: '10px', fontSize: '1.1rem', color: 'var(--text-charcoal)', lineHeight: '1.3', cursor: 'pointer' }} onClick={() => openProductModal(item)}>
                       {item.name}
                     </h4>
                     <p style={{ fontSize: '0.88rem', marginBottom: '18px', flexGrow: 1, color: 'var(--text-muted)', lineHeight: 1.5 }}>
@@ -258,7 +264,7 @@ const Marche = () => {
                         <button
                           className="btn btn-secondary"
                           style={{ padding: '8px 10px', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem' }}
-                          onClick={() => setSelectedProduct(item)}
+                          onClick={() => openProductModal(item)}
                           title="Voir les détails"
                         >
                           <Info size={14} /> Détails
@@ -300,7 +306,10 @@ const Marche = () => {
 
 
         {/* ─── MODALE DÉTAIL PRODUIT ─── */}
-        {selectedProduct && (
+        {selectedProduct && (() => {
+          const modalImages = [...new Set([selectedProduct.image, ...(Array.isArray(selectedProduct.gallery) ? selectedProduct.gallery : [])].filter(Boolean))];
+          const mainImg = modalImages[activeGalleryIdx] || modalImages[0] || '/images/garden.webp';
+          return (
           <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)' }} onClick={() => setSelectedProduct(null)}>
             <div className="card animate-slide" style={{ width: '100%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto', margin: '20px', padding: '0', position: 'relative' }} onClick={(e) => e.stopPropagation()}>
               <button onClick={() => setSelectedProduct(null)} aria-label="Fermer" style={{ position: 'absolute', top: '16px', right: '16px', background: 'rgba(255,255,255,0.9)', border: 'none', borderRadius: '50%', padding: '8px', cursor: 'pointer', color: 'var(--text-charcoal)', zIndex: 2 }}>
@@ -308,9 +317,10 @@ const Marche = () => {
               </button>
               <div style={{ position: 'relative', width: '100%', height: '260px', overflow: 'hidden', backgroundColor: '#f3f4f6' }}>
                 <img
-                  src={(Array.isArray(selectedProduct.gallery) && selectedProduct.gallery[0]) || selectedProduct.image || '/images/garden.jpg'}
+                  src={mainImg}
                   alt={selectedProduct.name}
-                  onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/garden.jpg'; }}
+                  className="no-lightbox"
+                  onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/garden.webp'; }}
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                 />
                 {selectedProduct.featured && (
@@ -323,25 +333,35 @@ const Marche = () => {
                     🌱 Récolté aujourd'hui
                   </span>
                 )}
-                {(Array.isArray(selectedProduct.gallery) && selectedProduct.gallery.length > 1) && (
+                {modalImages.length > 1 && (
                   <div style={{ position: 'absolute', bottom: '8px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '6px' }}>
-                    {([selectedProduct.image, ...selectedProduct.gallery]).filter(Boolean).map((url, i) => (
-                      <div key={i} style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: i === 0 ? 'var(--primary)' : 'rgba(255,255,255,0.7)', cursor: 'pointer', border: '2px solid white', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+                    {modalImages.map((_, i) => (
+                      <button
+                        type="button"
+                        key={i}
+                        aria-label={`Image ${i + 1}`}
+                        onClick={() => setActiveGalleryIdx(i)}
+                        style={{ width: '11px', height: '11px', padding: 0, borderRadius: '50%', backgroundColor: i === activeGalleryIdx ? 'var(--primary)' : 'rgba(255,255,255,0.75)', cursor: 'pointer', border: '2px solid white', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }}
+                      />
                     ))}
                   </div>
                 )}
               </div>
-              <div style={{ marginTop: '10px', display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
-                {([selectedProduct.image, ...(Array.isArray(selectedProduct.gallery) ? selectedProduct.gallery : [])]).filter(Boolean).map((url, i) => (
-                  <img
-                    key={i}
-                    src={url}
-                    alt={selectedProduct.name}
-                    onError={(err) => { err.currentTarget.style.display = 'none'; }}
-                    style={{ width: '70px', height: '70px', objectFit: 'cover', borderRadius: '8px', border: `2px solid ${i === 0 ? 'var(--primary)' : 'var(--border-color)'}`, cursor: 'pointer', flexShrink: 0 }}
-                  />
-                ))}
-              </div>
+              {modalImages.length > 1 && (
+                <div style={{ padding: '10px 28px 0', display: 'flex', gap: '8px', overflowX: 'auto' }}>
+                  {modalImages.map((url, i) => (
+                    <img
+                      key={i}
+                      src={url}
+                      alt={`${selectedProduct.name} ${i + 1}`}
+                      className="no-lightbox"
+                      onClick={() => setActiveGalleryIdx(i)}
+                      onError={(err) => { err.currentTarget.style.display = 'none'; }}
+                      style={{ width: '68px', height: '68px', objectFit: 'cover', borderRadius: '8px', border: `2px solid ${i === activeGalleryIdx ? 'var(--primary)' : 'var(--border-color)'}`, cursor: 'pointer', flexShrink: 0, opacity: i === activeGalleryIdx ? 1 : 0.75 }}
+                    />
+                  ))}
+                </div>
+              )}
               <div style={{ padding: '28px' }}>
                 <span className="badge" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)', marginBottom: '12px' }}>
                   {CATEGORIES_ICONS[selectedProduct.category] || '🍽️'} {selectedProduct.category}
@@ -370,7 +390,8 @@ const Marche = () => {
               </div>
             </div>
           </div>
-        )}
+          );
+        })()}
 
 
         {/* ─── CTA FINAL ─── */}

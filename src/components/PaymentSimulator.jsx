@@ -128,7 +128,7 @@ const PaymentSimulator = ({ amount, isOpen, onClose, onConfirm, onSuccess }) => 
         )}
 
         <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '20px', marginBottom: 0, lineHeight: 1.5 }}>
-          <Clock size={14} flexShrink={0} />
+          <Clock size={14} style={{ flexShrink: 0 }} />
           Votre commande est enregistrée « en attente ». Vous recevez une demande de paiement {provider} ; elle sera validée par la ferme après réception.
         </p>
 

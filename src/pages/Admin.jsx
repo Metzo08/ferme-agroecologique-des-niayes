@@ -1,4 +1,5 @@
-import React, { useState, useContext, useEffect } from 'react';
+import { useState, useContext, useEffect } from 'react';
+import SEO from '../components/SEO';
 import { AppContext } from '../context/AppContext';
 import { loginAdmin, checkAdminToken, setAdminToken } from '../services/api';
 import { CMS_CONTENT } from '../data/cmsContent';
@@ -6,7 +7,7 @@ import { compressImage, formatBytes } from '../utils/compressImage';
 import { 
   LayoutDashboard, Users, ShoppingBag, Tent, BookOpen, PlusCircle, 
   CheckCircle, Image, Globe, Tag, Heart, Droplets, Sun, Sparkles, RefreshCw, Upload, LogIn, LogOut,
-  Edit, Trash2, Truck, Sliders, X, Download, Film
+  Edit, Trash2, Truck, Sliders, X, Download, Film, Bell, Shield
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -18,7 +19,10 @@ const Admin = () => {
     adminUpdatePlant, adminUpdateEquipment, adminUpdateTraining, adminUpdateCampingSpot, adminUpdateDenree,
     adminDeletePlant, adminDeleteEquipment, adminDeleteTraining, adminDeleteCampingSpot, adminDeleteDenree,
     loadAdminData,
-    siteContent, getContent, loadSiteContent, adminUpdateContent
+    siteContent, adminUpdateContent,
+    adminUsers, adminProfile, loadAdminUsers, adminAddUser, adminUpdateUser, adminDeleteUser,
+    notifications, unreadNotifications, loadNotifications, markNotificationRead, markAllNotificationsRead,
+    adminSetStatus
   } = useContext(AppContext);
 
   // Garde défensive : quel que soit l'état renvoyé par le contexte (cache ancien,
@@ -35,7 +39,6 @@ const Admin = () => {
   const [error, setError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [actionError, setActionError] = useState('');
-  const [adminDataLoading, setAdminDataLoading] = useState(false);
 
   // Session expirée détectée côté contexte → retour à l'écran de connexion
   useEffect(() => {
@@ -56,12 +59,75 @@ const Admin = () => {
     restore();
   }, []);
 
-  // Charge commandes / réservations / inscriptions / devis dès que l'admin est connecté
+  const [newUserForm, setNewUserForm] = useState({ nom: '', email: '', password: '', role: 'editeur' });
+  const [userFormLoading, setUserFormLoading] = useState(false);
+
+  // Charge commandes / réservations / inscriptions / devis / notifications dès que l'admin est connecté
   useEffect(() => {
     if (!isLoggedIn) return;
-    setAdminDataLoading(true);
-    loadAdminData().finally(() => setAdminDataLoading(false));
-  }, [isLoggedIn, loadAdminData]);
+    loadAdminData();
+    loadNotifications();
+  }, [isLoggedIn, loadAdminData, loadNotifications]);
+
+  const handleStatusChange = async (table, id, statut) => {
+    setActionError('');
+    try {
+      await adminSetStatus(table, id, statut);
+      setSuccessMsg(`Statut mis à jour : ${statut}`);
+      setTimeout(() => setSuccessMsg(''), 3000);
+    } catch (err) {
+      setActionError(err.message || 'Impossible de modifier le statut.');
+    }
+  };
+
+  const handleOpenUsersTab = async () => {
+    setActiveTab('users');
+    setActionError('');
+    try {
+      await loadAdminUsers();
+    } catch (err) {
+      setActionError(err.message || 'Accès réservé au super administrateur.');
+    }
+  };
+
+  const handleCreateAdminUser = async (e) => {
+    e.preventDefault();
+    setUserFormLoading(true);
+    setActionError('');
+    try {
+      await adminAddUser(newUserForm);
+      setNewUserForm({ nom: '', email: '', password: '', role: 'editeur' });
+      setSuccessMsg('Compte administrateur créé.');
+      setTimeout(() => setSuccessMsg(''), 3500);
+    } catch (err) {
+      setActionError(err.message || 'Impossible de créer ce compte.');
+    } finally {
+      setUserFormLoading(false);
+    }
+  };
+
+  const handleToggleAdminUser = async (u) => {
+    setActionError('');
+    try {
+      await adminUpdateUser(u.id, { nom: u.nom, role: u.role, actif: !u.actif });
+      setSuccessMsg(`Compte ${!u.actif ? 'activé' : 'désactivé'}.`);
+      setTimeout(() => setSuccessMsg(''), 3000);
+    } catch (err) {
+      setActionError(err.message || 'Modification impossible.');
+    }
+  };
+
+  const handleDeleteAdminUser = async (u) => {
+    if (!window.confirm(`Supprimer le compte ${u.email} ?`)) return;
+    setActionError('');
+    try {
+      await adminDeleteUser(u.id);
+      setSuccessMsg('Compte supprimé.');
+      setTimeout(() => setSuccessMsg(''), 3000);
+    } catch (err) {
+      setActionError(err.message || 'Suppression impossible.');
+    }
+  };
 
   // Onglet actif : 'dashboard', 'manage', 'product', 'training', 'camping'
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -89,7 +155,7 @@ const Admin = () => {
   const [contentForm, setContentForm] = useState({});   // champs édités du contenu courant
   const [contentJson, setContentJson] = useState('');   // éditeur JSON (clés non-hero)
   const [contentUploadMethod, setContentUploadMethod] = useState('url');
-  const [contentImageFileKey, setContentImageFileKey] = useState(0);
+  const [contentImageFileKey] = useState(0);
   const [contentVideoFileKey, setContentVideoFileKey] = useState(0);
 
   const currentContentDef = CMS_CONTENT.find((c) => c.cle === contentCle) || CMS_CONTENT[0];
@@ -323,7 +389,7 @@ const Admin = () => {
         soil: plantForm.soil || 'Sableux et riche',
         water: plantForm.water,
         sun: plantForm.sun,
-        image: plantForm.image || '/images/garden.jpg',
+        image: plantForm.image || '/images/garden.webp',
         description: plantForm.description,
         tips: plantForm.tips || 'Arrosage régulier et maintien de l\'humidité.'
       }),
@@ -348,7 +414,7 @@ const Admin = () => {
         stock: parseInt(equipForm.stock) || 0,
         transportCost: parseFloat(equipForm.transportCost) || 0,
         location: equipForm.location,
-        image: equipForm.image || '/images/irrigation.jpg',
+        image: equipForm.image || '/images/irrigation.webp',
         description: equipForm.description,
         specs: equipForm.specs || '100% naturel et fabriqué localement.'
       }),
@@ -373,7 +439,7 @@ const Admin = () => {
         date: trainingForm.date,
         price: parseFloat(trainingForm.price) || 0,
         availablePlaces: parseInt(trainingForm.availablePlaces) || 0,
-        image: trainingForm.image || '/images/training.jpg',
+        image: trainingForm.image || '/images/training.webp',
         description: trainingForm.description
       }),
       `La formation "${trainingTitle}" a été ajoutée avec succès !`
@@ -424,7 +490,7 @@ const Admin = () => {
         dlc: denreeForm.dlc || '',
         featured: denreeForm.featured === true,
         gallery: Array.isArray(denreeForm.gallery) ? denreeForm.gallery : [],
-        image: denreeForm.image || '/images/garden.jpg',
+        image: denreeForm.image || '/images/garden.webp',
         description: denreeForm.description
       }),
       `La denrée "${denreeName}" a été ajoutée au Marché des Niayes !`
@@ -624,6 +690,35 @@ const Admin = () => {
               <Globe size={18} /> Contenus du site
             </button>
             <button
+              onClick={() => { setActiveTab('notifications'); loadNotifications(); }}
+              style={{
+                backgroundColor: activeTab === 'notifications' ? '#E65100' : 'white',
+                color: activeTab === 'notifications' ? 'white' : 'var(--text-charcoal)',
+                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
+                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', position: 'relative'
+              }}
+            >
+              <Bell size={18} /> Notifications
+              {unreadNotifications > 0 && (
+                <span style={{ backgroundColor: '#D32F2F', color: 'white', borderRadius: '999px', padding: '1px 7px', fontSize: '0.72rem', fontWeight: 800 }}>
+                  {unreadNotifications}
+                </span>
+              )}
+            </button>
+            {(!adminProfile || adminProfile.role === 'super_admin') && (
+              <button
+                onClick={handleOpenUsersTab}
+                style={{
+                  backgroundColor: activeTab === 'users' ? '#4A148C' : 'white',
+                  color: activeTab === 'users' ? 'white' : 'var(--text-charcoal)',
+                  border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
+                  fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+                }}
+              >
+                <Shield size={18} /> Utilisateurs
+              </button>
+            )}
+            <button
               onClick={() => {
                 if (window.confirm("Voulez-vous vider le cache et actualiser la plateforme ? Cela affichera toutes les corrections d'images et données immédiatement.")) {
                   localStorage.clear();
@@ -714,7 +809,18 @@ const Admin = () => {
                             <td style={{ padding: '12px 8px' }}><span className="badge" style={{ backgroundColor: booking.ferme === 'Mboro' ? 'var(--primary-light)' : 'var(--accent-light)', color: booking.ferme === 'Mboro' ? 'var(--primary)' : 'var(--accent)' }}>{booking.ferme}</span></td>
                             <td style={{ padding: '12px 8px' }}>Du {formatDateOnly(booking.date_debut)}<br/>Au {formatDateOnly(booking.date_fin)}</td>
                             <td style={{ padding: '12px 8px', fontWeight: 700 }}>{Number(booking.montant_total || 0).toLocaleString('fr-FR')} F</td>
-                            <td style={{ padding: '12px 8px' }}>{paymentBadge(booking.statut_paiement)}</td>
+                            <td style={{ padding: '12px 8px' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                {paymentBadge(booking.statut_paiement)}
+                                <select
+                                  value={booking.statut_paiement || 'En attente'}
+                                  onChange={(e) => handleStatusChange('reservations_camping', booking.id, e.target.value)}
+                                  style={{ fontSize: '0.75rem', padding: '3px 6px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
+                                >
+                                  {['En attente', 'Acompte', 'Payé', 'Partiel', 'Annulé'].map((st) => <option key={st} value={st}>{st}</option>)}
+                                </select>
+                              </div>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -749,7 +855,18 @@ const Admin = () => {
                             <td style={{ padding: '12px 8px', fontWeight: 600 }}>{t.nom_apprenant}</td>
                             <td style={{ padding: '12px 8px' }}>{t.telephone}<br/><span style={{fontSize: '0.8rem', color: 'var(--text-muted)'}}>{t.email}</span></td>
                             <td style={{ padding: '12px 8px', fontSize: '0.8rem', fontWeight: 500 }}>{t.formation_titre}</td>
-                            <td style={{ padding: '12px 8px' }}>{paymentBadge(t.statut_paiement)}</td>
+                            <td style={{ padding: '12px 8px' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                {paymentBadge(t.statut_paiement)}
+                                <select
+                                  value={t.statut_paiement || 'En attente'}
+                                  onChange={(e) => handleStatusChange('inscriptions_formations', t.id, e.target.value)}
+                                  style={{ fontSize: '0.75rem', padding: '3px 6px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
+                                >
+                                  {['En attente', 'Acompte', 'Payé', 'Partiel', 'Annulé'].map((st) => <option key={st} value={st}>{st}</option>)}
+                                </select>
+                              </div>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -791,7 +908,18 @@ const Admin = () => {
                                 : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                             </td>
                             <td style={{ padding: '12px 8px', fontWeight: 700 }}>{Number(o.total || 0).toLocaleString('fr-FR')} F</td>
-                            <td style={{ padding: '12px 8px' }}>{paymentBadge(o.statut_paiement)}</td>
+                            <td style={{ padding: '12px 8px' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                {paymentBadge(o.statut_paiement)}
+                                <select
+                                  value={o.statut_paiement || 'En attente'}
+                                  onChange={(e) => handleStatusChange('commandes', o.id, e.target.value)}
+                                  style={{ fontSize: '0.75rem', padding: '3px 6px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
+                                >
+                                  {['En attente', 'Acompte', 'Payé', 'Partiel', 'Annulé'].map((st) => <option key={st} value={st}>{st}</option>)}
+                                </select>
+                              </div>
+                            </td>
                             <td style={{ padding: '12px 8px', color: 'var(--text-muted)' }}>{o.date || '—'}</td>
                           </tr>
                         ))}
@@ -820,6 +948,7 @@ const Admin = () => {
                           <th style={{ padding: '12px 8px' }}>Contact</th>
                           <th style={{ padding: '12px 8px' }}>Service</th>
                           <th style={{ padding: '12px 8px' }}>Projet</th>
+                          <th style={{ padding: '12px 8px' }}>Statut</th>
                           <th style={{ padding: '12px 8px' }}>Date</th>
                         </tr>
                       </thead>
@@ -831,6 +960,15 @@ const Admin = () => {
                             <td style={{ padding: '12px 8px' }}>{d.telephone}<br/><span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{d.email}</span></td>
                             <td style={{ padding: '12px 8px' }}><span className="badge" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)' }}>{d.type_service}</span></td>
                             <td style={{ padding: '12px 8px', fontSize: '0.8rem', maxWidth: '320px' }}>{d.details_projet}</td>
+                            <td style={{ padding: '12px 8px' }}>
+                              <select
+                                value={d.statut || 'Nouveau'}
+                                onChange={(e) => handleStatusChange('demandes_devis', d.id, e.target.value)}
+                                style={{ fontSize: '0.8rem', padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--border-color)', fontWeight: 600 }}
+                              >
+                                {['Nouveau', 'En cours', 'Traité', 'Refusé'].map((st) => <option key={st} value={st}>{st}</option>)}
+                              </select>
+                            </td>
                             <td style={{ padding: '12px 8px', color: 'var(--text-muted)' }}>{formatDateOnly(d.date)}</td>
                           </tr>
                         ))}
@@ -858,6 +996,7 @@ const Admin = () => {
                           <th style={{ padding: '12px 8px' }}>Contact</th>
                           <th style={{ padding: '12px 8px' }}>Type</th>
                           <th style={{ padding: '12px 8px' }}>Message</th>
+                          <th style={{ padding: '12px 8px' }}>Statut</th>
                           <th style={{ padding: '12px 8px' }}>Date</th>
                         </tr>
                       </thead>
@@ -868,6 +1007,15 @@ const Admin = () => {
                             <td style={{ padding: '12px 8px' }}>{p.telephone}<br/><span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{p.email}</span></td>
                             <td style={{ padding: '12px 8px' }}><span className="badge" style={{ backgroundColor: '#E8F5E9', color: '#2E7D32' }}>{p.type_partenariat}</span></td>
                             <td style={{ padding: '12px 8px', fontSize: '0.8rem', maxWidth: '320px' }}>{p.message}</td>
+                            <td style={{ padding: '12px 8px' }}>
+                              <select
+                                value={p.statut || 'Nouveau'}
+                                onChange={(e) => handleStatusChange('demandes_partenariat', p.id, e.target.value)}
+                                style={{ fontSize: '0.8rem', padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--border-color)', fontWeight: 600 }}
+                              >
+                                {['Nouveau', 'En cours', 'Traité', 'Refusé'].map((st) => <option key={st} value={st}>{st}</option>)}
+                              </select>
+                            </td>
                             <td style={{ padding: '12px 8px', color: 'var(--text-muted)' }}>{formatDateOnly(p.date)}</td>
                           </tr>
                         ))}
@@ -1775,7 +1923,7 @@ const Admin = () => {
                     {plants.map(p => (
                       <tr key={p.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                         <td style={{ padding: '12px' }}>
-                          <img src={p.image} alt={p.name} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/garden.jpg'; }} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px' }} />
+                          <img src={p.image} alt={p.name} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/garden.webp'; }} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px' }} />
                         </td>
                         <td style={{ padding: '12px', fontWeight: 700 }}>{p.name}</td>
                         <td style={{ padding: '12px' }}>{p.category}</td>
@@ -1820,7 +1968,7 @@ const Admin = () => {
                     {equipment.map(e => (
                       <tr key={e.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                         <td style={{ padding: '12px' }}>
-                          <img src={e.image} alt={e.name} onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/irrigation.jpg'; }} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px' }} />
+                          <img src={e.image} alt={e.name} onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/irrigation.webp'; }} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px' }} />
                         </td>
                         <td style={{ padding: '12px', fontWeight: 700 }}>{e.name}</td>
                         <td style={{ padding: '12px' }}>{e.category}</td>
@@ -1864,7 +2012,7 @@ const Admin = () => {
                     {trainings.map(t => (
                       <tr key={t.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                         <td style={{ padding: '12px' }}>
-                          <img src={t.image} alt={t.title} onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/training.jpg'; }} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px' }} />
+                          <img src={t.image} alt={t.title} onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/training.webp'; }} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px' }} />
                         </td>
                         <td style={{ padding: '12px', fontWeight: 700 }}>{t.title}</td>
                         <td style={{ padding: '12px' }}>{t.location}</td>
@@ -1959,7 +2107,7 @@ const Admin = () => {
                     {denrees.map(d => (
                       <tr key={d.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                         <td style={{ padding: '12px' }}>
-                          <img src={d.image} alt={d.name} onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/garden.jpg'; }} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px' }} />
+                          <img src={d.image} alt={d.name} onError={(err) => { err.currentTarget.onerror = null; err.currentTarget.src = '/images/garden.webp'; }} style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px' }} />
                         </td>
                         <td style={{ padding: '12px', fontWeight: 700 }}>{d.name}</td>
                         <td style={{ padding: '12px' }}>{d.category}</td>
@@ -2307,6 +2455,109 @@ const Admin = () => {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'notifications' && (
+          <div className="card animate-fade" style={{ border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', padding: '32px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '20px' }}>
+              <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-charcoal)' }}>
+                <Bell size={22} color="#E65100" /> Notifications ({unreadNotifications} non lue{unreadNotifications > 1 ? 's' : ''})
+              </h2>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button type="button" className="btn btn-secondary" onClick={() => loadNotifications()} style={{ padding: '8px 14px', fontSize: '0.85rem' }}>
+                  Actualiser
+                </button>
+                {unreadNotifications > 0 && (
+                  <button type="button" className="btn btn-primary" onClick={() => markAllNotificationsRead()} style={{ padding: '8px 14px', fontSize: '0.85rem' }}>
+                    Tout marquer comme lu
+                  </button>
+                )}
+              </div>
+            </div>
+            {notifications.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    style={{
+                      display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap',
+                      padding: '14px 18px', borderRadius: '10px',
+                      backgroundColor: n.lu ? '#F8FAFC' : '#FFF8E1',
+                      border: `1px solid ${n.lu ? 'var(--border-color)' : '#FFB74D'}`
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 700, color: 'var(--text-charcoal)' }}>{n.titre}</div>
+                      <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: '4px' }}>{n.message}</div>
+                      <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '4px' }}>
+                        {n.type} {n.created_at ? `• ${String(n.created_at).slice(0, 16).replace('T', ' ')}` : ''}
+                      </div>
+                    </div>
+                    {!n.lu && (
+                      <button type="button" className="btn btn-secondary" onClick={() => markNotificationRead(n.id)} style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
+                        Marquer lu
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '30px' }}>Aucune notification pour le moment.</p>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'users' && (
+          <div className="card animate-fade" style={{ border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', padding: '32px' }}>
+            <SEO title="Administration — Utilisateurs" description="Gestion des comptes administrateurs." />
+            <h2 style={{ margin: '0 0 20px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-charcoal)' }}>
+              <Shield size={22} color="#4A148C" /> Comptes administrateurs
+            </h2>
+            <form onSubmit={handleCreateAdminUser} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '28px', padding: '20px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid var(--border-color)' }}>
+              <input className="form-control" placeholder="Nom complet" required value={newUserForm.nom} onChange={(e) => setNewUserForm((f) => ({ ...f, nom: e.target.value }))} />
+              <input className="form-control" type="email" placeholder="Email" required value={newUserForm.email} onChange={(e) => setNewUserForm((f) => ({ ...f, email: e.target.value }))} />
+              <input className="form-control" type="password" minLength={8} placeholder="Mot de passe (8+ car.)" required value={newUserForm.password} onChange={(e) => setNewUserForm((f) => ({ ...f, password: e.target.value }))} />
+              <select className="form-control" value={newUserForm.role} onChange={(e) => setNewUserForm((f) => ({ ...f, role: e.target.value }))}>
+                <option value="editeur">Éditeur</option>
+                <option value="lecteur">Lecteur</option>
+                <option value="super_admin">Super Admin</option>
+              </select>
+              <button type="submit" className="btn btn-primary" disabled={userFormLoading} style={{ padding: '10px 16px' }}>
+                {userFormLoading ? 'Création…' : 'Ajouter le compte'}
+              </button>
+            </form>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                <thead>
+                  <tr style={{ textAlign: 'left', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>
+                    <th style={{ padding: '10px 8px' }}>Nom</th>
+                    <th style={{ padding: '10px 8px' }}>Email</th>
+                    <th style={{ padding: '10px 8px' }}>Rôle</th>
+                    <th style={{ padding: '10px 8px' }}>Statut</th>
+                    <th style={{ padding: '10px 8px' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(Array.isArray(adminUsers) ? adminUsers : []).map((u) => (
+                    <tr key={u.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                      <td style={{ padding: '10px 8px', fontWeight: 600 }}>{u.nom || '—'}</td>
+                      <td style={{ padding: '10px 8px' }}>{u.email}</td>
+                      <td style={{ padding: '10px 8px' }}><span className="badge" style={{ backgroundColor: '#F3E5F5', color: '#4A148C' }}>{u.role}</span></td>
+                      <td style={{ padding: '10px 8px' }}>{u.actif ? 'Actif' : 'Désactivé'}</td>
+                      <td style={{ padding: '10px 8px', display: 'flex', gap: '8px' }}>
+                        <button type="button" className="btn btn-secondary" onClick={() => handleToggleAdminUser(u)} style={{ padding: '5px 10px', fontSize: '0.8rem' }}>
+                          {u.actif ? 'Désactiver' : 'Activer'}
+                        </button>
+                        <button type="button" onClick={() => handleDeleteAdminUser(u)} style={{ padding: '5px 10px', fontSize: '0.8rem', borderRadius: '6px', border: '1px solid #D32F2F', backgroundColor: '#FDECEA', color: '#D32F2F', cursor: 'pointer' }}>
+                          Supprimer
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}

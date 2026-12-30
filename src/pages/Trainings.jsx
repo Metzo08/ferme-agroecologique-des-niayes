@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
 import { AppContext } from '../context/AppContext';
 import { 
   GraduationCap, Calendar, Clock, MapPin, CheckCircle, AlertCircle,
@@ -29,17 +30,17 @@ const Trainings = () => {
   // Galerie de photos thématiques formations
   const photos = [
     {
-      url: '/images/training.jpg',
+      url: '/images/training.webp',
       title: 'Atelier pratique de maraîchage',
       desc: "Nos stagiaires apprennent les gestes de greffe, d'arrosage au goutte-à-goutte et de préparation de pépinière directement sur le terrain."
     },
     {
-      url: '/images/aquaponics.jpg',
+      url: '/images/aquaponics.webp',
       title: 'Formation en aquaponie',
       desc: "Les participants construisent leur propre mini-système aquaponique et repartent avec tous les plans et une fiche technique complète."
     },
     {
-      url: '/images/compost.jpg',
+      url: '/images/compost.webp',
       title: 'Cours de compostage aérobie',
       desc: "Module pratique de fabrication de compost et de biochar à partir de déchets agricoles pour régénérer les sols sahéliens."
     }
@@ -91,7 +92,7 @@ const Trainings = () => {
           badge: 'Partage de savoirs',
           title: 'Formations Pratiques',
           subtitle: "Apprenez les techniques de l'agroécologie directement sur le terrain. Des formations conçues pour les débutants curieux comme pour les professionnels.",
-          image: '/images/training.jpg',
+          image: '/images/training.webp',
         }}
         badgeStyle={{ backgroundColor: 'var(--accent)', marginBottom: '20px', fontSize: '0.9rem', padding: '7px 20px', letterSpacing: '1px' }}
       >
@@ -129,7 +130,7 @@ const Trainings = () => {
           </div>
           <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', height: '440px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', position: 'relative' }}>
             <img
-              src="/images/aquaponics.jpg"
+              src="/images/aquaponics.webp"
               alt="Formation agroécologie"
               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
               onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
@@ -222,7 +223,7 @@ const Trainings = () => {
                   <img 
                     src={training.image} 
                     alt={training.title} 
-                    onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/training.jpg'; }}
+                    onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/training.webp'; }}
                     style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
                     onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.06)'}
                     onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}

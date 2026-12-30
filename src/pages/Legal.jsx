@@ -1,7 +1,6 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
-import { AppContext } from '../context/AppContext';
 import { Scale, ShieldCheck } from 'lucide-react';
 
 const CONTENT = {

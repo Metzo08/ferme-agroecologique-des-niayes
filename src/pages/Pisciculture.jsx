@@ -4,29 +4,29 @@ import PageHero from '../components/PageHero';
 import { Link } from 'react-router-dom';
 import { 
   Fish, Droplets, Leaf, ArrowLeft, GraduationCap, 
-  Layers, Waves, Heart, Sparkles, CheckCircle2, ChevronLeft, ChevronRight 
+  Waves, Heart, Sparkles, ChevronLeft, ChevronRight 
 } from 'lucide-react';
 
 const Pisciculture = () => {
   // Liste de photos haute résolution en rapport direct avec la pisciculture et l'aquaponie
   const photos = [
     {
-      url: '/images/aquaponics.jpg',
+      url: '/images/aquaponics.webp',
       title: 'Bassins de pisciculture sous serre',
       desc: 'Nos installations modernes de pisciculture en milieu contrôlé permettent une gestion de l\'eau rigoureuse et une protection optimale des poissons.'
     },
     {
-      url: '/images/fish.jpg',
+      url: '/images/fish.webp',
       title: 'Élevage responsable de Tilapias',
       desc: 'Les Tilapias sont élevés dans des conditions d\'eau optimales, nourris avec des intrants naturels et locaux, sans antibiotiques.'
     },
     {
-      url: '/images/aquaponics.jpg',
+      url: '/images/aquaponics.webp',
       title: 'Radeaux d\'aquaponie végétale',
       desc: 'Les plantes de maraîchage poussent directement sur des supports flottants, absorbant les nutriments organiques issus de l\'eau des poissons.'
     },
     {
-      url: '/images/microbiology.jpg',
+      url: '/images/microbiology.webp',
       title: 'Contrôle agronomique et microbiologique',
       desc: 'Suivi permanent de la qualité de l\'eau et de la flore microbienne pour garantir l\'équilibre parfait entre les poissons et les plantes.'
     }
@@ -55,7 +55,7 @@ const Pisciculture = () => {
           badge: 'Pisciculture',
           title: 'Pisciculture & Aquaponie',
           subtitle: "Découvrez nos systèmes intégrés d'élevage de poissons respectueux de l'environnement et nos boucles fermées d'aquaponie aux Niayes.",
-          image: '/images/aquaponics.jpg',
+          image: '/images/aquaponics.webp',
         }}
       >
         <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#E0F7FA', textDecoration: 'none', fontWeight: 700, marginTop: '24px', fontSize: '0.95rem', padding: '8px 16px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '999px', backdropFilter: 'blur(5px)' }}>
@@ -82,7 +82,7 @@ const Pisciculture = () => {
           {/* Image illustrative zoomable */}
           <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', height: '420px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', position: 'relative' }}>
             <img 
-              src="/images/fish.jpg" 
+              src="/images/fish.webp" 
               alt="Tilapias and farming" 
               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
               onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}

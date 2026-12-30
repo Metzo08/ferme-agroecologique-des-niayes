@@ -37,6 +37,7 @@ jobs:
         run: npm run build
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_MEDIA_CDN_URL: ${{ secrets.VITE_MEDIA_CDN_URL }}
         
       - name: Fix SPA Routing (Copy index.html to 404.html)
         run: cp dist/index.html dist/404.html

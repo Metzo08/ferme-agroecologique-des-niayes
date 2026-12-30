@@ -4,24 +4,24 @@ import PageHero from '../components/PageHero';
 import { Link } from 'react-router-dom';
 import { 
   Hexagon, Droplets, Leaf, ArrowLeft, GraduationCap, 
-  ShoppingBag, Star, Sparkles, CheckCircle2, ChevronLeft, ChevronRight 
+  ShoppingBag, Sparkles, ChevronLeft, ChevronRight 
 } from 'lucide-react';
 
 const Apiculture = () => {
   // Liste de photos haute résolution en rapport direct avec l'apiculture
   const photos = [
     {
-      url: '/images/honey.jpg',
+      url: '/images/honey.webp',
       title: 'Miel pur et récolte artisanale',
       desc: 'Notre miel brut des Niayes est récolté de manière traditionnelle, filtré à froid pour conserver toutes ses enzymes et bienfaits.'
     },
     {
-      url: '/images/beehives.jpg',
+      url: '/images/beehives.webp',
       title: 'Les ruches Kényanes de Mboro',
       desc: 'Installées dans nos forêts d\'eucalyptus à Mboro, nos ruches horizontales respectent le mode de vie naturel des colonies.'
     },
     {
-      url: '/images/bee.jpg',
+      url: '/images/bee.webp',
       title: 'Abeilles butineuses locales',
       desc: 'Nos abeilles (Apis mellifera adansonii) butinent la flore naturelle des Niayes : baobabs, eucalyptus et fleurs sauvages.'
     }
@@ -50,7 +50,7 @@ const Apiculture = () => {
           badge: 'Apiculture',
           title: 'Apiculture Écoresponsable',
           subtitle: "Découvrez notre démarche de protection des abeilles, de pollinisation naturelle et notre miel sauvage d'excellence récolté à Mboro.",
-          image: '/images/honey.jpg',
+          image: '/images/honey.webp',
         }}
       >
         <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#FFF3E0', textDecoration: 'none', fontWeight: 700, marginTop: '24px', fontSize: '0.95rem', padding: '8px 16px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '999px', backdropFilter: 'blur(5px)' }}>
@@ -77,7 +77,7 @@ const Apiculture = () => {
           {/* Image illustrative zoomable */}
           <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', height: '420px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', position: 'relative' }}>
             <img 
-              src="/images/beehives.jpg" 
+              src="/images/beehives.webp" 
               alt="Hives and bees" 
               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
               onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}

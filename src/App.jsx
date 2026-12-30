@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AppProvider } from './context/AppContext';
@@ -7,6 +7,7 @@ import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import Lightbox from './components/Lightbox';
 import ErrorBoundary from './components/ErrorBoundary';
+import FloatingWhatsApp from './components/FloatingWhatsApp';
 
 // Code-splitting avec reprise sur erreur : après un déploiement, le cache du
 // navigateur peut référencer un chunk renommé (404) → page blanche. On recharge
@@ -42,6 +43,7 @@ const Partnership = lazyRetry(() => import('./pages/Partnership'), 'partenariat'
 const NotFound = lazyRetry(() => import('./pages/NotFound'), 'notfound');
 const MyAccount = lazyRetry(() => import('./pages/MyAccount'), 'myaccount');
 const Legal = lazyRetry(() => import('./pages/Legal'), 'legal');
+const ProductDetail = lazyRetry(() => import('./pages/ProductDetail'), 'productdetail');
 
 function App() {
   const [lightboxImg, setLightboxImg] = useState(null);
@@ -90,6 +92,7 @@ function App() {
                 <Route path="/transformation" element={<Transformation />} />
                 <Route path="/partenariat" element={<Partnership />} />
                 <Route path="/mon-compte" element={<MyAccount />} />
+                <Route path="/produit/:type/:id" element={<ProductDetail />} />
                 <Route path="/mentions-legales" element={<Legal doc="mentions" />} />
                 <Route path="/cgv" element={<Legal doc="cgv" />} />
                 <Route path="*" element={<NotFound />} />
@@ -99,7 +102,9 @@ function App() {
           </main>
           <Footer />
         </div>
-        
+
+        <FloatingWhatsApp />
+
         {/* Lightbox globale */}
         {lightboxImg && (
           <Lightbox src={lightboxImg} onClose={() => setLightboxImg(null)} />

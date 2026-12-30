@@ -16,9 +16,10 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import pool from './db.js';
 import { CREATE_TABLES, SOFT_MIGRATIONS, COLUMN_WHITELISTS, CONTENT_KEYS, ADMIN_ROLES } from './schema.js';
-import { cleanText, cleanPhone, cleanMoney, todayStr, formatDateOnly, PAYMENT_STATUSES, DEVIS_STATUSES, isEmail } from './lib/validate.js';
+import { cleanText, cleanPhone, cleanMoney, todayStr, PAYMENT_STATUSES, DEVIS_STATUSES, isEmail } from './lib/validate.js';
 import { notify, sendMail } from './lib/notify.js';
-import { createPaymentRequest, gatewayEnabled, verifyWebhookSignature, normalizeProvider } from './lib/payments.js';
+import { createPaymentRequest, gatewayEnabled, waveEnabled, paytechEnabled, verifyWebhookSignature, verifyWaveWebhookSignature, normalizeProvider } from './lib/payments.js';
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -163,7 +164,7 @@ app.get('/api/health', async (req, res) => {
   try {
     await pool.query('SELECT 1');
     res.json({ status: 'ok', database: 'connected', time: new Date().toISOString() });
-  } catch (err) {
+  } catch {
     res.status(500).json({ status: 'error', database: 'disconnected' });
   }
 });
@@ -394,20 +395,27 @@ app.post('/api/orders', async (req, res) => {
     }
 
     const id = 'ORD_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
+    let clientId = null;
+    const rawClientToken = req.headers['x-client-token'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (rawClientToken) {
+      try {
+        const decoded = jwt.verify(String(rawClientToken), JWT_SECRET);
+        if (decoded && decoded.type === 'client' && decoded.id) clientId = decoded.id;
+      } catch {
+        clientId = null;
+      }
+    }
     await client.query(
-      `INSERT INTO "commandes" ("id", "nom_client", "telephone", "delivery_mode", "delivery_slot", "items", "total", "statut_paiement", "date")
-       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)`,
-      [id, nom_client, telephone, delivery_mode, delivery_slot, JSON.stringify(detailedItems), total, 'En attente', todayStr()]
+      `INSERT INTO "commandes" ("id", "client_id", "nom_client", "telephone", "delivery_mode", "delivery_slot", "items", "total", "statut_paiement", "date")
+       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10)`,
+      [id, clientId, nom_client, telephone, delivery_mode, delivery_slot, JSON.stringify(detailedItems), total, 'En attente', todayStr()]
     );
     await client.query('COMMIT');
     const payment = { id, total, statut_paiement: 'En attente' };
-    // Notification admin (non bloquante)
-    notify({
-      type: 'commande',
-      titre: 'Nouvelle commande boutique',
-      message: `${nom_client} (${telephone}) — ${total.toLocaleString('fr-FR')} FCFA — ${detailedItems.length} article(s).`,
-      refId: id,
-    });
+    // Notification admin + email optionnel (non bloquants)
+    const msgOrd = `${nom_client} (${telephone}) — ${total.toLocaleString('fr-FR')} FCFA — ${detailedItems.length} article(s).`;
+    notify({ type: 'commande', titre: 'Nouvelle commande boutique', message: msgOrd, refId: id });
+    sendMail(`[FAEN] Nouvelle commande ${id}`, msgOrd).catch(() => {});
     res.status(201).json(payment);
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
@@ -460,12 +468,9 @@ app.post('/api/reservations', async (req, res) => {
       [id, nom_client, telephone, email, dateDebut, dateFin, 'En attente', montantTotal, spot.name, spot.location]
     );
     await client.query('COMMIT');
-    notify({
-      type: 'reservation',
-      titre: 'Nouvelle réservation camping',
-      message: `${nom_client} (${telephone}) — ${spot.name} à ${spot.location} — ${nights} nuit(s) — ${montantTotal.toLocaleString('fr-FR')} FCFA.`,
-      refId: id,
-    });
+    const msgRes = `${nom_client} (${telephone}) — ${spot.name} à ${spot.location} — ${nights} nuit(s) — ${montantTotal.toLocaleString('fr-FR')} FCFA.`;
+    notify({ type: 'reservation', titre: 'Nouvelle réservation camping', message: msgRes, refId: id });
+    sendMail(`[FAEN] Nouvelle réservation camping ${id}`, msgRes).catch(() => {});
     res.status(201).json({ id, montant_total: montantTotal, nuits: nights, statut_paiement: 'En attente' });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
@@ -511,12 +516,9 @@ app.post('/api/inscriptions', async (req, res) => {
       [id, nom_apprenant, telephone, email, training.title, option === 'deposit' ? 'Acompte' : 'En attente', toPay]
     );
     await client.query('COMMIT');
-    notify({
-      type: 'inscription',
-      titre: 'Nouvelle inscription formation',
-      message: `${nom_apprenant} (${telephone}) — ${training.title} — ${toPay.toLocaleString('fr-FR')} FCFA.`,
-      refId: id,
-    });
+    const msgIns = `${nom_apprenant} (${telephone}) — ${training.title} — ${toPay.toLocaleString('fr-FR')} FCFA.`;
+    notify({ type: 'inscription', titre: 'Nouvelle inscription formation', message: msgIns, refId: id });
+    sendMail(`[FAEN] Nouvelle inscription formation ${id}`, msgIns).catch(() => {});
     res.status(201).json({ id, montant_paye: toPay, statut_paiement: option === 'deposit' ? 'Acompte' : 'En attente' });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
@@ -554,12 +556,9 @@ app.post('/api/devis', async (req, res) => {
       ]
     );
     res.status(201).json({ id });
-    notify({
-      type: 'devis',
-      titre: 'Nouvelle demande de devis',
-      message: `${nom_demandeur} (${telephone || email}) — ${cleanText(req.body?.type_service, 60) || 'service non précisé'}.`,
-      refId: id,
-    });
+    const msgDev = `${nom_demandeur} (${telephone || email}) — ${cleanText(req.body?.type_service, 60) || 'service non précisé'}.`;
+    notify({ type: 'devis', titre: 'Nouvelle demande de devis', message: msgDev, refId: id });
+    sendMail(`[FAEN] Nouvelle demande de devis ${id}`, msgDev).catch(() => {});
   } catch (err) {
     console.error('POST /api/devis :', err.message);
     res.status(500).json({ error: 'Erreur serveur.' });
@@ -591,12 +590,9 @@ app.post('/api/partenariat', async (req, res) => {
       ]
     );
     res.status(201).json({ id });
-    notify({
-      type: 'partenariat',
-      titre: 'Nouvelle demande de partenariat',
-      message: `${nom_demandeur} (${telephone || email}) — ${cleanText(req.body?.type_partenariat, 40) || 'type non précisé'}.`,
-      refId: id,
-    });
+    const msgPart = `${nom_demandeur} (${telephone || email}) — ${cleanText(req.body?.type_partenariat, 40) || 'type non précisé'}.`;
+    notify({ type: 'partenariat', titre: 'Nouvelle demande de partenariat', message: msgPart, refId: id });
+    sendMail(`[FAEN] Nouvelle demande de partenariat ${id}`, msgPart).catch(() => {});
   } catch (err) {
     console.error('POST /api/partenariat :', err.message);
     res.status(500).json({ error: 'Erreur serveur.' });
@@ -668,75 +664,6 @@ app.put('/api/admin/content/:cle', express.json({ limit: '16mb' }), requireAuth,
     res.json({ cle, valeur });
   } catch (err) {
     console.error('PUT /api/admin/content/:cle :', err.message);
-    res.status(500).json({ error: 'Erreur serveur.' });
-  }
-});
-
-// ── Gestion des administrateurs (super_admin uniquement) ──
-app.get('/api/admin/utilisateurs', requireAuth, requireRight('utilisateurs'), async (_req, res) => {
-  try {
-    const { rows } = await pool.query(
-      'SELECT "id", "email", "nom", "role", "actif", "created_at" FROM "utilisateurs" ORDER BY "created_at" ASC'
-    );
-    res.json(rows);
-  } catch {
-    res.status(500).json({ error: 'Erreur serveur' });
-  }
-});
-
-app.post('/api/admin/utilisateurs', requireAuth, requireRight('utilisateurs'), async (req, res) => {
-  try {
-    const email = String(req.body?.email || '').trim().toLowerCase();
-    const nom = cleanText(req.body?.nom, 120);
-    const role = ADMIN_ROLES.includes(req.body?.role) ? req.body.role : 'editeur';
-    const password = String(req.body?.password || '');
-    if (!isEmail(email) || password.length < 8) {
-      return res.status(400).json({ error: 'Email valide et mot de passe de 8 caractères minimum requis.' });
-    }
-    const id = 'USR_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
-    await pool.query(
-      `INSERT INTO "utilisateurs" ("id", "email", "password_hash", "nom", "role")
-       VALUES ($1, $2, $3, $4, $5)`,
-      [id, email, bcrypt.hashSync(password, 10), nom, role]
-    );
-    res.status(201).json({ id, email, nom, role });
-  } catch (err) {
-    if (String(err.message).includes('duplicate key')) {
-      return res.status(409).json({ error: 'Cet email existe déjà.' });
-    }
-    console.error('POST /api/admin/utilisateurs :', err.message);
-    res.status(500).json({ error: 'Erreur serveur.' });
-  }
-});
-
-app.put('/api/admin/utilisateurs/:id', requireAuth, requireRight('utilisateurs'), async (req, res) => {
-  try {
-    const { id } = req.params;
-    const nom = cleanText(req.body?.nom, 120);
-    const role = ADMIN_ROLES.includes(req.body?.role) ? req.body.role : 'editeur';
-    const actif = req.body?.actif !== false;
-    const password = String(req.body?.password || '');
-
-    if (id === req.admin.userId && (!actif || role !== 'super_admin')) {
-      return res.status(400).json({ error: 'Impossible de retirer vos propres droits super admin.' });
-    }
-    if (password && password.length < 8) {
-      return res.status(400).json({ error: 'Mot de passe de 8 caractères minimum requis.' });
-    }
-    if (password) {
-      await pool.query(
-        'UPDATE "utilisateurs" SET "nom" = $1, "role" = $2, "actif" = $3, "password_hash" = $4 WHERE "id" = $5',
-        [nom, role, actif, bcrypt.hashSync(password, 10), id]
-      );
-    } else {
-      await pool.query(
-        'UPDATE "utilisateurs" SET "nom" = $1, "role" = $2, "actif" = $3 WHERE "id" = $4',
-        [nom, role, actif, id]
-      );
-    }
-    res.json({ id, nom, role, actif });
-  } catch (err) {
-    console.error('PUT /api/admin/utilisateurs/:id :', err.message);
     res.status(500).json({ error: 'Erreur serveur.' });
   }
 });
@@ -905,9 +832,13 @@ app.delete('/api/admin/utilisateurs/:id', requireAuth, requireRight('utilisateur
   }
 });
 
-// ── Paiements : initier (passerelle réelle ou Mobile Money manuel) ──
+// ── Paiements : initier (Wave Business, PayTech ou Mobile Money manuel) ──
 app.get('/api/payments/config', (_req, res) => {
-  res.json({ gatewayEnabled: gatewayEnabled() });
+  res.json({
+    gatewayEnabled: gatewayEnabled(),
+    waveEnabled: waveEnabled(),
+    paytechEnabled: paytechEnabled(),
+  });
 });
 
 app.post('/api/payments/init', async (req, res) => {
@@ -980,6 +911,7 @@ app.post('/api/payments/webhook', async (req, res) => {
         );
       }
       await notify({ type: 'paiement', titre: 'Paiement confirmé', message: `Paiement ${reference} confirmé automatiquement.`, refId: reference });
+      sendMail(`[FAEN] Paiement confirmé ${reference}`, `Le paiement ${reference} a été confirmé automatiquement par la passerelle.`).catch(() => {});
     }
     res.json({ ok: true });
   } catch (err) {
@@ -990,8 +922,73 @@ app.post('/api/payments/webhook', async (req, res) => {
 
 
 
+// Webhook Wave Business direct (confirmation automatique du paiement)
+app.post('/api/payments/wave-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  try {
+    const rawBody = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : JSON.stringify(req.body || {});
+    const sig = req.headers['wave-signature'] || '';
+    if (!verifyWaveWebhookSignature(rawBody, sig)) {
+      return res.status(403).json({ error: 'Signature Wave invalide.' });
+    }
+    const payload = typeof req.body === 'string' ? JSON.parse(req.body) : (Buffer.isBuffer(req.body) ? JSON.parse(rawBody) : req.body);
+    const reference = cleanText(payload?.data?.client_reference || payload?.client_reference, 60);
+    const status = String(payload?.data?.payment_status || payload?.type || '');
+    if (!reference) return res.status(400).json({ error: 'Référence manquante.' });
+    if (status === 'succeeded' || status === 'checkout.session.completed') {
+      await pool.query('UPDATE "paiements" SET "statut" = $1 WHERE "reference" = $2', ['Payé', reference]);
+      const { rows } = await pool.query('SELECT "type_document", "document_id" FROM "paiements" WHERE "reference" = $1', [reference]);
+      const p = rows[0];
+      const tableMap = { commande: 'commandes', reservation: 'reservations_camping', inscription: 'inscriptions_formations' };
+      if (p && tableMap[p.type_document] && p.document_id) {
+        await pool.query(`UPDATE "${tableMap[p.type_document]}" SET "statut_paiement" = 'Payé' WHERE "id" = $1`, [p.document_id]);
+      }
+      await notify({ type: 'paiement', titre: 'Paiement Wave confirmé', message: `Paiement Wave ${reference} confirmé automatiquement.`, refId: reference });
+      sendMail(`[FAEN] Paiement Wave confirmé ${reference}`, `Le paiement Wave ${reference} a été confirmé automatiquement.`).catch(() => {});
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('POST /api/payments/wave-webhook :', err.message);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+
+// ── Sitemap SEO dynamique (inclut produits, denrées & formations en base) ──
+app.get('/sitemap.xml', async (_req, res) => {
+  const base = (process.env.PUBLIC_BASE_URL || 'https://fermesdesniayes.com').replace(/\/+$/, '');
+  const staticPaths = ['', '/farms', '/nursery', '/shop', '/marche', '/camping', '/trainings', '/services', '/pisciculture', '/apiculture', '/transformation', '/partenariat', '/mentions-legales', '/cgv'];
+  const urls = staticPaths.map((p) => `<url><loc>${base}${p || '/'}</loc><changefreq>weekly</changefreq></url>`);
+  try {
+    const queries = [
+      ['plant', 'plantes'],
+      ['equipment', 'equipements'],
+      ['denree', 'denrees'],
+      ['training', 'formations'],
+    ];
+    for (const [type, table] of queries) {
+      const { rows } = await pool.query(`SELECT "id" FROM "${table}" LIMIT 500`);
+      for (const r of rows) {
+        urls.push(`<url><loc>${base}/produit/${type}/${encodeURIComponent(r.id)}</loc><changefreq>weekly</changefreq></url>`);
+      }
+    }
+  } catch {
+    // Fallback statique si la base est momentanément indisponible
+  }
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  ${urls.join('\n  ')}\n</urlset>`);
+});
+
 // ── Fichiers statiques du site (build) ───────────────────────
 const distPath = path.join(__dirname, '..', 'dist');
+// Compatibilité descendante : anciens chemins /images/*.jpg|jpeg|png → .webp
+app.use('/images', (req, _res, next) => {
+  if (/\.(jpe?g|png)$/i.test(req.path) && !req.path.endsWith('logo_faen.jpeg')) {
+    const webpRel = req.path.replace(/\.(jpe?g|png)$/i, '.webp');
+    if (fs.existsSync(path.join(distPath, 'images', webpRel))) {
+      req.url = webpRel;
+    }
+  }
+  next();
+});
 app.use(express.static(distPath, { maxAge: isProd ? '7d' : 0, setHeaders: (res, p) => {
   if (p.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
 } }));

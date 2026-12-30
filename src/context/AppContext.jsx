@@ -8,29 +8,29 @@ export const AppContext = createContext();
 // synchronisation ascendante : le navigateur ne fait que lire/écrire via les
 // endpoints métier).
 const FALLBACK_PLANTS = [
-  { id: 'p1', name: 'Menthe Poivrée du Sénégal', category: 'Aromatique & Médicinale', price: 1500, stock: 120, location: 'both', soil: 'sableux-riche', water: 'fort', sun: 'mi-ombre', image: '/images/menthe_poivree.jpg', description: 'Plante aromatique incontournable pour le thé traditionnel sénégalais (Ataya). Très facile à cultiver.', tips: 'Arroser abondamment matin et soir. Préfère un sol riche en compost.' },
-  { id: 'p2', name: 'Moringa Oleifera (Nébédaye)', category: 'Aromatique & Médicinale', price: 3500, stock: 85, location: 'both', soil: 'sableux', water: 'faible', sun: 'plein-soleil', image: '/images/moringa.jpg', description: "Arbre miracle de l'agroécologie sénégalaise. Toutes les parties (feuilles, graines) sont comestibles et nutritives.", tips: 'Supporte très bien la sécheresse. Arrosage modéré nécessaire uniquement au départ.' },
-  { id: 'p4', name: 'Manguier Kent (Greffé)', category: 'Fruitier & Maraîcher', price: 8500, stock: 60, location: 'mboro', soil: 'sableux-profond', water: 'moyen', sun: 'plein-soleil', image: '/images/manguier_kent.jpg', description: "Manguier d'excellente qualité produisant de grosses mangues juteuses et sans fibres. Idéal pour les vergers des Niayes.", tips: "Le plant greffé produit dès sa 2ème ou 3ème année. Fertiliser au compost à chaque début d'hivernage." },
+  { id: 'p1', name: 'Menthe Poivrée du Sénégal', category: 'Aromatique & Médicinale', price: 1500, stock: 120, location: 'both', soil: 'sableux-riche', water: 'fort', sun: 'mi-ombre', image: '/images/menthe_poivree.webp', description: 'Plante aromatique incontournable pour le thé traditionnel sénégalais (Ataya). Très facile à cultiver.', tips: 'Arroser abondamment matin et soir. Préfère un sol riche en compost.' },
+  { id: 'p2', name: 'Moringa Oleifera (Nébédaye)', category: 'Aromatique & Médicinale', price: 3500, stock: 85, location: 'both', soil: 'sableux', water: 'faible', sun: 'plein-soleil', image: '/images/moringa.webp', description: "Arbre miracle de l'agroécologie sénégalaise. Toutes les parties (feuilles, graines) sont comestibles et nutritives.", tips: 'Supporte très bien la sécheresse. Arrosage modéré nécessaire uniquement au départ.' },
+  { id: 'p4', name: 'Manguier Kent (Greffé)', category: 'Fruitier & Maraîcher', price: 8500, stock: 60, location: 'mboro', soil: 'sableux-profond', water: 'moyen', sun: 'plein-soleil', image: '/images/manguier_kent.webp', description: "Manguier d'excellente qualité produisant de grosses mangues juteuses et sans fibres. Idéal pour les vergers des Niayes.", tips: "Le plant greffé produit dès sa 2ème ou 3ème année. Fertiliser au compost à chaque début d'hivernage." },
 ];
 
 const FALLBACK_EQUIPMENT = [
-  { id: 'e2', name: 'Compost Organique des Niayes (Sac 25kg)', category: 'Fertilisants', location: 'mboro', price: 3500, stock: 500, image: '/images/compost.jpg', description: 'Compost organique de qualité supérieure fabriqué sur nos fermes de Mboro par compostage aérobie.', specs: 'Riche en azote, phosphore et potassium organique. 100% naturel sans additifs chimiques.' },
-  { id: 'e5', name: 'Miel Pur des Niayes (500g)', category: 'Apiculture', location: 'mboro', price: 4500, stock: 45, image: '/images/honey.jpg', description: 'Miel pur et brut récolté dans nos ruches. Notes florales intenses d\'eucalyptus et de baobab.', specs: 'Non pasteurisé, extrait à froid pour conserver toutes ses propriétés antibactériennes.' },
+  { id: 'e2', name: 'Compost Organique des Niayes (Sac 25kg)', category: 'Fertilisants', location: 'mboro', price: 3500, stock: 500, image: '/images/compost.webp', description: 'Compost organique de qualité supérieure fabriqué sur nos fermes de Mboro par compostage aérobie.', specs: 'Riche en azote, phosphore et potassium organique. 100% naturel sans additifs chimiques.' },
+  { id: 'e5', name: 'Miel Pur des Niayes (500g)', category: 'Apiculture', location: 'mboro', price: 4500, stock: 45, image: '/images/honey.webp', description: 'Miel pur et brut récolté dans nos ruches. Notes florales intenses d\'eucalyptus et de baobab.', specs: 'Non pasteurisé, extrait à froid pour conserver toutes ses propriétés antibactériennes.' },
 ];
 
 const FALLBACK_TRAININGS = [
-  { id: 't1', title: 'Perma-Niayes : Initiation à la permaculture sahélienne', location: 'Mboro (Khondio)', duration: '3 jours (vendredi - dimanche)', date: '12 - 14 Juin 2026', price: 45000, availablePlaces: 12, image: '/images/training.jpg', description: 'Apprenez à concevoir un écosystème nourricier productif en zone sahélienne : gestion de l\'eau, paillage, fertilité des sols sablonneux.' },
+  { id: 't1', title: 'Perma-Niayes : Initiation à la permaculture sahélienne', location: 'Mboro (Khondio)', duration: '3 jours (vendredi - dimanche)', date: '12 - 14 Juin 2026', price: 45000, availablePlaces: 12, image: '/images/training.webp', description: 'Apprenez à concevoir un écosystème nourricier productif en zone sahélienne : gestion de l\'eau, paillage, fertilité des sols sablonneux.' },
 ];
 
 const FALLBACK_CAMPING = [
-  { id: 'c1', name: 'Emplacement nu sous les eucalyptus', type: 'Nu', price: 7500, capacity: 4, location: 'Mboro', image: '/images/camping_nu.jpg', description: 'Installez votre propre tente sur un sol sablonneux et herbeux, ombragé naturellement par nos eucalyptus géants.' },
+  { id: 'c1', name: 'Emplacement nu sous les eucalyptus', type: 'Nu', price: 7500, capacity: 4, location: 'Mboro', image: '/images/camping_nu.webp', description: 'Installez votre propre tente sur un sol sablonneux et herbeux, ombragé naturellement par nos eucalyptus géants.' },
 ];
 
 // Denrées alimentaires du Marché des Niayes (secours hors ligne uniquement)
 const FALLBACK_DENREES = [
-  { id: 'd1', name: 'Tomates fraîches des Niayes', category: 'Légumes', unite: 'kg', price: 1200, stock: 80, location: 'both', image: '/images/garden.jpg', date_recolte: new Date().toISOString().slice(0,10), dlc: '', featured: true, gallery: ['/images/garden.jpg','/images/ferme_1.jpeg'], description: 'Tomates cultivées en agroécologie sur nos parcelles de Mboro, récoltées à maturité le matin même.' },
-  { id: 'd4', name: 'Tilapia frais de nos étangs', category: 'Poissons', unite: 'kg', price: 3500, stock: 40, location: 'mboro', image: '/images/fish.jpg', date_recolte: new Date().toISOString().slice(0,10), dlc: '', featured: false, gallery: ['/images/fish.jpg','/images/aquaponics.jpg'], description: 'Tilapias élevés dans nos bassins de pisciculture, pêchés à la demande pour une fraîcheur optimale.' },
-  { id: 'd6', name: 'Miel pur des Niayes (pot 500g)', category: 'Produits de la ruche', unite: 'pot', price: 4500, stock: 45, location: 'mboro', image: '/images/honey.jpg', date_recolte: '', dlc: '', featured: false, gallery: ['/images/honey.jpg','/images/beehives.jpg'], description: 'Miel brut extrait à froid de nos ruches kényanes.' },
+  { id: 'd1', name: 'Tomates fraîches des Niayes', category: 'Légumes', unite: 'kg', price: 1200, stock: 80, location: 'both', image: '/images/garden.webp', date_recolte: new Date().toISOString().slice(0,10), dlc: '', featured: true, gallery: ['/images/garden.webp','/images/ferme_1.webp'], description: 'Tomates cultivées en agroécologie sur nos parcelles de Mboro, récoltées à maturité le matin même.' },
+  { id: 'd4', name: 'Tilapia frais de nos étangs', category: 'Poissons', unite: 'kg', price: 3500, stock: 40, location: 'mboro', image: '/images/fish.webp', date_recolte: new Date().toISOString().slice(0,10), dlc: '', featured: false, gallery: ['/images/fish.webp','/images/aquaponics.webp'], description: 'Tilapias élevés dans nos bassins de pisciculture, pêchés à la demande pour une fraîcheur optimale.' },
+  { id: 'd6', name: 'Miel pur des Niayes (pot 500g)', category: 'Produits de la ruche', unite: 'pot', price: 4500, stock: 45, location: 'mboro', image: '/images/honey.webp', date_recolte: '', dlc: '', featured: false, gallery: ['/images/honey.webp','/images/beehives.webp'], description: 'Miel brut extrait à froid de nos ruches kényanes.' },
 ];
 
 const loadCache = (key, fallback) => {
@@ -320,12 +320,12 @@ export const AppProvider = ({ children }) => {
     setAdminProfileState(getAdminProfile());
   }, []);
 
-  const loadAdminUsers = async () => {
+  const loadAdminUsers = useCallback(async () => {
     requireAdmin();
     const users = await api.users.fetchAll();
     setAdminUsers(users);
     return users;
-  };
+  }, []);
 
   const adminAddUser = async (data) => {
     requireAdmin();
@@ -364,7 +364,7 @@ export const AppProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     try {
       const res = await api.notifications.fetchAll();
       setNotifications(Array.isArray(res.data) ? res.data : []);
@@ -373,7 +373,7 @@ export const AppProvider = ({ children }) => {
     } catch {
       return null;
     }
-  };
+  }, []);
 
   const markNotificationRead = async (id) => {
     await api.notifications.markRead(id);
@@ -399,12 +399,19 @@ export const AppProvider = ({ children }) => {
     }
   };
 
-  // Chargement du contenu CMS à l'initialisation + au retour d'onglet
+  // Chargement du contenu CMS à l'initialisation
   useEffect(() => {
-    loadSiteContent();
-  }, [loadSiteContent]);
+    let active = true;
+    api.content.fetchAll().then((content) => {
+      if (active && content && typeof content === 'object') {
+        setSiteContent(content);
+        localStorage.setItem('niayes_content', JSON.stringify(content));
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
-  const loadAdminData = async () => {
+  const loadAdminData = useCallback(async () => {
     try {
       const [orders, res, ins, dev, part] = await Promise.allSettled([
         api.orders.fetchAll(),
@@ -435,7 +442,7 @@ export const AppProvider = ({ children }) => {
     } catch {
       return false;
     }
-  };
+  }, []);
 
   return (
     <AppContext.Provider

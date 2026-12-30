@@ -65,7 +65,7 @@ const Partnership = () => {
           badge: 'Rejoignez notre réseau',
           title: 'Partenariat & foncier',
           subtitle: "Rejoignez l'aventure des Fermes des Niayes en tant que collaborateur ou investissez dans l'avenir grâce à la vente de terrains agricoles à fort potentiel.",
-          image: '/images/land.jpg',
+          image: '/images/land.webp',
         }}
         badgeStyle={{ backgroundColor: 'var(--primary)', padding: '6px 18px', fontSize: '0.85rem' }}
       >
@@ -243,7 +243,7 @@ const Partnership = () => {
           }}>
             <div>
               <img
-                src="/images/land.jpg"
+                src="/images/land.webp"
                 alt="Terrain agricole fertile"
                 style={{ width: '100%', borderRadius: '16px', objectFit: 'cover', height: '360px', boxShadow: '0 20px 40px rgba(0,0,0,0.12)' }}
               />

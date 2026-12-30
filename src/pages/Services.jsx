@@ -11,7 +11,7 @@ const SERVICES = [
     colorLight: '#E8F5E9',
     title: "Aménagement d'espaces verts publiques et jardins",
     description: "Conception paysagère, choix de plantes adaptées au climat local, installation de systèmes d'irrigation goutte-à-goutte et pose de gazon naturel.",
-    image: '/images/garden.jpg',
+    image: '/images/garden.webp',
     points: [
       "Plans de végétalisation adaptés aux zones sahéliennes",
       "Sélection de plantes résistantes à la sécheresse",
@@ -25,7 +25,7 @@ const SERVICES = [
     colorLight: '#FFF3E0',
     title: "Entretien des cultures & suivi technique",
     description: "Nos agronomes se déplacent pour diagnostiquer vos sols, traiter écologiquement les maladies et optimiser vos rendements de manière naturelle.",
-    image: '/images/agronomy.jpg',
+    image: '/images/agronomy.webp',
     points: [
       "Diagnostic pédologique et analyse de sol",
       "Traitement phytosanitaire 100% biologique",
@@ -39,7 +39,7 @@ const SERVICES = [
     colorLight: '#E3F2FD',
     title: "Travaux de constructions écologiques",
     description: "Réalisation de poulaillers, bergeries, hangars de stockage et clôtures intégrées respectant les normes de bien-être animal et d'éco-construction.",
-    image: '/images/construction.jpg',
+    image: '/images/construction.webp',
     points: [
       "Poulaillers et bergeries en matériaux locaux",
       "Hangars de stockage ventilés naturellement",
@@ -57,7 +57,6 @@ const Services = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [activeService, setActiveService] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

@@ -53,7 +53,7 @@ export const CMS_CONTENT = [
       badge: 'Partage de savoirs',
       title: 'Formations Pratiques',
       subtitle: "Apprenez les techniques de l'agroécologie directement sur le terrain. Des formations conçues pour les débutants curieux comme pour les professionnels.",
-      image: '/images/training.jpg',
+      image: '/images/training.webp',
     },
   },
   {
@@ -81,7 +81,7 @@ export const CMS_CONTENT = [
       badge: 'Rejoignez notre réseau',
       title: 'Partenariat & foncier',
       subtitle: "Rejoignez l'aventure des Fermes des Niayes en tant que collaborateur ou investissez dans l'avenir grâce à la vente de terrains agricoles à fort potentiel.",
-      image: '/images/land.jpg',
+      image: '/images/land.webp',
     },
   },
   {
@@ -110,7 +110,7 @@ export const CMS_CONTENT = [
       badge: '🛒 Frais & local',
       title: 'Le Marché des Niayes',
       subtitle: "Légumes, viandes, poissons, fruits et produits de la récolte : toutes nos denrées alimentaires fraîches, cultivées et élevées en agroécologie à Mboro et Ngaparou.",
-      image: '/images/garden.jpg',
+      image: '/images/garden.webp',
     },
   },
   {

@@ -4,7 +4,7 @@ import {
   formatDateOnly, PAYMENT_STATUSES, DEVIS_STATUSES,
   isEmail, isValidDateRange,
 } from '../server/lib/validate.js';
-import { normalizeProvider, verifyWebhookSignature, gatewayEnabled } from '../server/lib/payments.js';
+import { normalizeProvider, verifyWebhookSignature, verifyWaveWebhookSignature, gatewayEnabled } from '../server/lib/payments.js';
 import { COLUMN_WHITELISTS, CONTENT_KEYS, ADMIN_ROLES } from '../server/schema.js';
 
 describe('validate.js', () => {
@@ -62,6 +62,7 @@ describe('payments.js', () => {
     expect(normalizeProvider('inconnu')).toBe('inconnu');
   });
   it('gatewayEnabled est faux sans clés configurées', () => {
+    delete process.env.WAVE_API_KEY;
     delete process.env.PAYTECH_API_KEY;
     delete process.env.PAYTECH_SECRET_KEY;
     expect(gatewayEnabled()).toBe(false);
@@ -70,6 +71,10 @@ describe('payments.js', () => {
     delete process.env.PAYTECH_WEBHOOK_SECRET;
     delete process.env.PAYTECH_SECRET_KEY;
     expect(verifyWebhookSignature({ ref: '1' }, 'abc')).toBe(false);
+  });
+  it('verifyWaveWebhookSignature refuse sans secret configuré', () => {
+    delete process.env.WAVE_WEBHOOK_SECRET;
+    expect(verifyWaveWebhookSignature('{}', 't=1,v1=abc')).toBe(false);
   });
 });
 

@@ -4,24 +4,24 @@ import PageHero from '../components/PageHero';
 import { Link } from 'react-router-dom';
 import { 
   Droplets, Leaf, ArrowLeft, GraduationCap, 
-  ShoppingBag, Sparkles, CheckCircle2, ChevronLeft, ChevronRight, Heart
+  ShoppingBag, Sparkles, ChevronLeft, ChevronRight, Heart
 } from 'lucide-react';
 
 const Transformation = () => {
   // Liste de photos haute résolution en rapport direct avec la transformation de produits locaux (savons, huiles, compost)
   const photos = [
     {
-      url: '/images/soaps.jpg',
+      url: '/images/soaps.webp',
       title: 'Savonnerie artisanale et organique',
       desc: 'Nos savons saponifiés à froid au Neem et Moringa purifient la peau tout en préservant son film hydrolipidique naturel.'
     },
     {
-      url: '/images/oil.jpg',
+      url: '/images/oil.webp',
       title: 'Huile pure de Baobab et de Neem',
       desc: 'Les graines locales sont pressées mécaniquement à froid sans solvant pour préserver 100% des acides gras essentiels et vitamines.'
     },
     {
-      url: '/images/compost.jpg',
+      url: '/images/compost.webp',
       title: 'Compost biologique et Biochar',
       desc: 'Le Biochar est activé biologiquement puis mélangé au compost aérobie pour régénérer la structure microbiologique des sols sahéliens.'
     }
@@ -50,7 +50,7 @@ const Transformation = () => {
           badge: 'Transformation',
           title: 'Transformation locale',
           subtitle: 'Valorisons nos ressources locales : découvrez notre gamme de savons artisanaux, huiles pures pressées à froid et fertilisants bios.',
-          image: '/images/oil.jpg',
+          image: '/images/oil.webp',
         }}
       >
         <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#E8F5E9', textDecoration: 'none', fontWeight: 700, marginTop: '24px', fontSize: '0.95rem', padding: '8px 16px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '999px', backdropFilter: 'blur(5px)' }}>
@@ -77,7 +77,7 @@ const Transformation = () => {
           {/* Image illustrative zoomable */}
           <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', height: '420px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', position: 'relative' }}>
             <img 
-              src="/images/soaps.jpg" 
+              src="/images/soaps.webp" 
               alt="Artisanal soaps" 
               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
               onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}

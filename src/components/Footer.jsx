@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Mail, Camera, Users, Leaf } from 'lucide-react';
+import { MapPin, Phone, Mail, Camera, Users } from 'lucide-react';
 
 const Footer = () => {
   return (
@@ -20,7 +20,7 @@ const Footer = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
               <img
-                src="/images/logo_faen.jpeg"
+                src="/images/logo_faen.webp"
                 alt="Logo FAEN"
                 style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--primary)', flexShrink: 0 }}
               />
@@ -34,10 +34,10 @@ const Footer = () => {
               Ninéa : 004346583 | RC : SN.MBR.2025.A.3642
             </p>
             <div style={{ display: 'flex', gap: '12px' }}>
-              <a href="#" style={{ color: 'white', backgroundColor: 'rgba(255,255,255,0.1)', padding: '10px', borderRadius: '50%', display: 'flex', minHeight: 'auto' }}>
+              <Link to="/partenariat" aria-label="Rejoindre notre réseau" style={{ color: 'white', backgroundColor: 'rgba(255,255,255,0.1)', padding: '10px', borderRadius: '50%', display: 'flex', minHeight: 'auto' }}>
                 <Users size={18} />
-              </a>
-              <a href="#" style={{ color: 'white', backgroundColor: 'rgba(255,255,255,0.1)', padding: '10px', borderRadius: '50%', display: 'flex', minHeight: 'auto' }}>
+              </Link>
+              <a href="https://wa.me/221779167297" target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" style={{ color: 'white', backgroundColor: 'rgba(255,255,255,0.1)', padding: '10px', borderRadius: '50%', display: 'flex', minHeight: 'auto' }}>
                 <Camera size={18} />
               </a>
             </div>
@@ -56,6 +56,7 @@ const Footer = () => {
                 { to: '/camping', label: 'Réservation camping' },
                 { to: '/services', label: 'Aménagement & devis' },
                 { to: '/partenariat', label: 'Partenariat & Foncier' },
+                { to: '/mon-compte', label: 'Mon compte client' },
               ].map(link => (
                 <li key={link.to}>
                   <Link to={link.to} style={{ color: '#A0A0A0', fontSize: '0.9rem', transition: 'color 0.2s' }}
@@ -88,7 +89,7 @@ const Footer = () => {
                 </a>
               </li>
               <li>
-                <a href="mailto:mboro@fermes-niayes.sn" style={{ display: 'flex', gap: '10px', alignItems: 'center', color: '#A0A0A0', fontSize: '0.9rem', transition: 'color 0.2s' }}
+                <a href="mailto:contact.fermesniayes@gmail.com" style={{ display: 'flex', gap: '10px', alignItems: 'center', color: '#A0A0A0', fontSize: '0.9rem', transition: 'color 0.2s' }}
                    onMouseEnter={(e) => e.currentTarget.style.color = 'white'}
                    onMouseLeave={(e) => e.currentTarget.style.color = '#A0A0A0'}>
                   <Mail size={16} color="var(--primary)" />
@@ -117,7 +118,7 @@ const Footer = () => {
                 </a>
               </li>
               <li>
-                <a href="mailto:ngaparou@fermes-niayes.sn" style={{ display: 'flex', gap: '10px', alignItems: 'center', color: '#A0A0A0', fontSize: '0.9rem', transition: 'color 0.2s' }}
+                <a href="mailto:contact.fermesniayes@gmail.com" style={{ display: 'flex', gap: '10px', alignItems: 'center', color: '#A0A0A0', fontSize: '0.9rem', transition: 'color 0.2s' }}
                    onMouseEnter={(e) => e.currentTarget.style.color = 'white'}
                    onMouseLeave={(e) => e.currentTarget.style.color = '#A0A0A0'}>
                   <Mail size={16} color="var(--accent)" />
@@ -137,8 +138,8 @@ const Footer = () => {
             </a>.
           </p>
           <div style={{ display: 'flex', gap: '16px' }}>
-            <span style={{ color: '#808080', fontSize: '0.82rem', cursor: 'pointer' }}>Mentions légales</span>
-            <span style={{ color: '#808080', fontSize: '0.82rem', cursor: 'pointer' }}>CGV</span>
+            <Link to="/mentions-legales" style={{ color: '#A0A0A0', fontSize: '0.82rem' }}>Mentions légales</Link>
+            <Link to="/cgv" style={{ color: '#A0A0A0', fontSize: '0.82rem' }}>CGV</Link>
           </div>
         </div>
 

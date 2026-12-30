@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingCart, Menu, X, MapPin } from 'lucide-react';
+import { ShoppingCart, Menu, X, MapPin, User } from 'lucide-react';
 import { AppContext } from '../context/AppContext';
 
 const Navbar = () => {
@@ -36,7 +36,7 @@ const Navbar = () => {
           {/* Logo FAEN */}
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <img
-              src="/images/logo_faen.jpeg"
+              src="/images/logo_faen.webp"
               alt="Logo FAEN"
               style={{ width: '52px', height: '52px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--primary)', flexShrink: 0 }}
             />
@@ -106,7 +106,11 @@ const Navbar = () => {
               )}
             </Link>
 
-            <Link to="/admin" className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: '0.85rem' }} className="desktop-nav">Admin</Link>
+            <Link to="/mon-compte" className="desktop-nav" title="Mon compte client" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600, fontSize: '0.88rem', color: location.pathname === '/mon-compte' ? 'var(--primary)' : 'var(--text-charcoal)' }}>
+              <User size={18} /> Compte
+            </Link>
+
+            <Link to="/admin" className="btn btn-secondary desktop-nav" style={{ padding: '6px 12px', fontSize: '0.85rem' }}>Admin</Link>
 
             {/* Mobile Menu Toggle */}
             <button 
@@ -152,6 +156,7 @@ const Navbar = () => {
               {link.name}
             </Link>
           ))}
+          <Link to="/mon-compte" onClick={() => setIsMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: '1.1rem', padding: '8px 0', color: 'var(--primary)', borderBottom: '1px solid var(--border-color)' }}>Mon compte</Link>
           <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: '1.1rem', padding: '8px 0', color: 'var(--text-muted)' }}>Administration</Link>
         </div>
       )}

@@ -21,22 +21,22 @@ const Nursery = () => {
   // Galerie de photos thématiques pépinière agroécologique
   const photos = [
     {
-      url: '/images/menthe_poivree.jpg',
+      url: '/images/menthe_poivree.webp',
       title: 'Plants aromatiques sous serre',
       desc: 'Nos serres climatisées abritent plusieurs milliers de plants aromatiques (menthe, basilic, citronnelle) prêts à la transplantation.'
     },
     {
-      url: '/images/moringa.jpg',
+      url: '/images/moringa.webp',
       title: 'Jeunes plants de Moringa',
       desc: "Le Moringa Oleifera est multiplié en masse dans notre pépinière de Mboro grâce à une technique de bouturage optimisée pour les sols sableux."
     },
     {
-      url: '/images/manguier_kent.jpg',
+      url: '/images/manguier_kent.webp',
       title: 'Arbres fruitiers greffés',
       desc: "Nos manguiers, agrumes et goyaviers sont produits par greffage sur porte-greffes locaux pour maximiser l'adaptation climatique."
     },
     {
-      url: '/images/filaos.jpg',
+      url: '/images/filaos.webp',
       title: 'Plants de reboisement',
       desc: "Production massive de plants forestiers (Filao, Eucalyptus, Casuarina) destinés aux projets de fixation des dunes des Niayes."
     }
@@ -123,7 +123,7 @@ const Nursery = () => {
 
           <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', height: '440px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', position: 'relative' }}>
             <img
-              src="/images/moringa.jpg"
+              src="/images/moringa.webp"
               alt="Jeunes plants de pépinière"
               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
               onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
@@ -260,7 +260,7 @@ const Nursery = () => {
                       src={plant.image} 
                       alt={plant.name} 
                       className="card-img" 
-                      onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/garden.jpg'; }}
+                      onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/garden.webp'; }}
                     />
                     <div style={{ position: 'absolute', top: '16px', right: '16px', display: 'flex', gap: '6px' }}>
                       {(plant.location === 'mboro' || plant.location === 'both') && (

@@ -1,12 +1,10 @@
-import React, { useState, useEffect, useContext } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
-import { AppContext } from '../context/AppContext';
 import { clientApi, getClientToken, setClientToken } from '../services/api';
 import { User, ShoppingBag, LogOut, CheckCircle } from 'lucide-react';
 
 const MyAccount = () => {
-  const { cart } = useContext(AppContext);
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ nom: '', email: '', telephone: '', password: '' });
   const [client, setClient] = useState(null);
@@ -17,8 +15,11 @@ const MyAccount = () => {
   // Restaure la session client existante
   useEffect(() => {
     if (!getClientToken()) return;
-    setLoading(true);
-    clientApi.me().then(setClient).finally(() => setLoading(false));
+    let active = true;
+    clientApi.me()
+      .then((c) => { if (active) setClient(c); })
+      .catch(() => {});
+    return () => { active = false; };
   }, []);
 
   // Charge l'historique dès que le client est connecté

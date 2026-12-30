@@ -1,6 +1,9 @@
-import React, { useContext, useState } from 'react';
+import { useContext, useState } from 'react';
+import { Link } from 'react-router-dom';
+import SEO from '../components/SEO';
 import { AppContext } from '../context/AppContext';
-import { Trash2, Plus, Minus, ShoppingBag, Clock, AlertCircle } from 'lucide-react';
+import { api } from '../services/api';
+import { Trash2, Plus, Minus, ShoppingBag, Clock, AlertCircle, Sprout } from 'lucide-react';
 import PaymentSimulator from '../components/PaymentSimulator';
 
 const Cart = () => {
@@ -19,9 +22,10 @@ const Cart = () => {
     e.preventDefault();
     if (cart.length === 0) return;
     if (!customerForm.name || !customerForm.phone) {
-      alert("Veuillez remplir vos informations pour la commande.");
+      setErrorMessage("Veuillez remplir votre nom complet et votre numéro de téléphone.");
       return;
     }
+    setErrorMessage('');
     // Construire le créneau de livraison stocké en base
     const info = { ...customerForm };
     if (info.delivery_mode === 'delivery') {
@@ -33,15 +37,35 @@ const Cart = () => {
     setShowPayment(true);
   };
 
-  const handlePaymentConfirm = async () => {
+  const handlePaymentConfirm = async (paymentInfo) => {
     try {
       const order = await checkoutCart(customerForm);
       setShowPayment(false);
+
+      // Initialise la demande de paiement (PayTech si configuré, sinon suivi manuel Mobile Money)
+      try {
+        const payInit = await api.payments.init({
+          reference: order.id,
+          documentId: order.id,
+          typeDocument: 'commande',
+          provider: paymentInfo?.provider || 'Wave',
+          montant: order.total,
+          telephone: paymentInfo?.phone || customerForm.phone,
+          description: `Commande ${order.id} — Ferme des Niayes`,
+        });
+        if (payInit?.mode === 'gateway' && payInit?.paymentUrl) {
+          window.location.href = payInit.paymentUrl;
+          return;
+        }
+      } catch {
+        // Le mode manuel reste actif si la passerelle externe est indisponible
+      }
+
       setSuccessMessage(
-        `Merci ${customerForm.name} ! Votre commande #${order.id} (${Number(order.total).toLocaleString('fr-FR')} FCFA) est enregistrée. Mode : ${customerForm.delivery_mode === 'delivery' ? 'Livraison ' + customerForm.delivery_slot : 'Retrait ferme'}. Vous recevez une demande de paiement Mobile Money ; elle sera confirmée après réception.`
+        `Merci ${customerForm.name} ! Votre commande #${order.id} (${Number(order.total).toLocaleString('fr-FR')} FCFA) est enregistrée. Mode : ${customerForm.delivery_mode === 'delivery' ? 'Livraison ' + customerForm.delivery_slot : 'Retrait ferme'}. Vous recevez une demande de paiement Mobile Money (${paymentInfo?.provider || 'Wave / Orange Money'}) ; elle sera confirmée après réception.`
       );
       setCustomerForm({ name: '', phone: '', delivery_mode: 'delivery', delivery_slot_date: '', delivery_slot_time: '', delivery_slot: '' });
-      setTimeout(() => setSuccessMessage(''), 10000);
+      setTimeout(() => setSuccessMessage(''), 12000);
     } catch (err) {
       setShowPayment(false);
       setErrorMessage(err.message || 'La commande a échoué. Réessayez.');
@@ -52,17 +76,24 @@ const Cart = () => {
   if (cart.length === 0 && !successMessage) {
     return (
       <div className="section container text-center" style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <SEO title="Panier" description="Consultez votre panier et validez vos commandes de plants, denrées fraîches et équipements agricoles." />
         <div style={{ width: '80px', height: '80px', backgroundColor: 'var(--bg-sand)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
           <ShoppingBag size={40} color="var(--text-muted)" />
         </div>
         <h2>Votre panier est vide</h2>
-        <p style={{ color: 'var(--text-muted)' }}>Découvrez notre pépinière, notre boutique et notre Marché des denrées pour ajouter des articles.</p>
+        <p style={{ color: 'var(--text-muted)', maxWidth: '480px' }}>Découvrez notre pépinière, notre boutique et notre Marché des denrées pour ajouter des articles.</p>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '20px' }}>
+          <Link to="/marche" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><ShoppingBag size={18} /> Le Marché</Link>
+          <Link to="/nursery" className="btn btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Sprout size={18} /> Pépinière</Link>
+          <Link to="/shop" className="btn btn-secondary">Boutique agricole</Link>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="section" style={{ backgroundColor: '#F9F9F9', minHeight: '100vh' }}>
+      <SEO title="Votre Panier" description="Finalisez votre commande à la Ferme Agroécologique des Niayes avec paiement Mobile Money (Wave, Orange Money, Free Money)." />
       <div className="container">
 
         <h1 style={{ marginBottom: '40px', color: 'var(--text-charcoal)' }}>Votre Panier</h1>
@@ -93,7 +124,7 @@ const Cart = () => {
                   <img
                     src={item.image}
                     alt={item.name}
-                    onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/garden.jpg'; }}
+                    onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/garden.webp'; }}
                     style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }}
                   />
                   <div style={{ flexGrow: 1 }}>
