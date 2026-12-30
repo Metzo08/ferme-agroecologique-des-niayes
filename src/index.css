@@ -115,7 +115,13 @@ a {
   .container { padding: 0 40px; }
 }
 
-/* Grilles responsive */
+/* Grilles responsive (min-width: 0 sur les enfants pour empêcher tout débordement) */
+.grid-2 > *,
+.grid-3 > *,
+.grid-4 > * {
+  min-width: 0;
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr;
@@ -155,14 +161,14 @@ a {
   gap: 16px;
 }
 
-@media (min-width: 480px) {
+@media (min-width: 640px) {
   .grid-4 {
     grid-template-columns: repeat(2, 1fr);
     gap: 20px;
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1180px) {
   .grid-4 {
     grid-template-columns: repeat(4, 1fr);
     gap: 24px;

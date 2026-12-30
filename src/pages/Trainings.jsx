@@ -246,7 +246,7 @@ const Trainings = () => {
                     <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><MapPin size={17} color="#E65100" /> <strong>Lieu :</strong> {training.location}</span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Users size={17} color="#E65100" /> <strong>Places :</strong> {training.availablePlaces} disponibles</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '18px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '18px' }}>
                     <span style={{ fontSize: '1.45rem', fontWeight: 800, color: '#E65100' }}>
                       {training.price.toLocaleString('fr-FR')} FCFA
                     </span>

@@ -120,14 +120,14 @@ const Cart = () => {
             {/* Liste des articles */}
             <div className="card" style={{ padding: '0' }}>
               {cart.map(item => (
-                <div key={item.id} style={{ display: 'flex', padding: '20px', borderBottom: '1px solid var(--border-color)', gap: '20px', alignItems: 'center' }}>
+                <div key={item.id} style={{ display: 'flex', flexWrap: 'wrap', padding: '18px', borderBottom: '1px solid var(--border-color)', gap: '16px', alignItems: 'center' }}>
                   <img
                     src={item.image}
                     alt={item.name}
                     onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/garden.webp'; }}
-                    style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }}
+                    style={{ width: '76px', height: '76px', objectFit: 'cover', borderRadius: 'var(--radius-sm)', flexShrink: 0 }}
                   />
-                  <div style={{ flexGrow: 1 }}>
+                  <div style={{ flex: '1 1 160px', minWidth: 0 }}>
                     <h4 style={{ margin: 0, marginBottom: '8px' }}>{item.name}</h4>
                     <span style={{ color: 'var(--primary)', fontWeight: 'bold' }}>
                       {item.price.toLocaleString('fr-FR')} FCFA{item.unite ? ` / ${item.unite}` : ''}

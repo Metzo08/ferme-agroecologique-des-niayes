@@ -201,7 +201,7 @@ const Nursery = () => {
           {/* Barre de filtres */}
           <div className="card" style={{ padding: '24px 28px', marginBottom: '40px', display: 'flex', gap: '24px', flexWrap: 'wrap', alignItems: 'center', backgroundColor: 'var(--white)', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.04)' }}>
             {/* Recherche textuelle */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexGrow: 1, minWidth: '260px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 220px', minWidth: 0 }}>
               <div style={{ position: 'relative', width: '100%' }}>
                 <Search size={18} color="var(--text-muted)" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }} />
                 <input
@@ -229,16 +229,16 @@ const Nursery = () => {
                 )}
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Leaf size={20} color="var(--primary)" />
-              <select className="form-control" style={{ width: 'auto', minWidth: '200px', padding: '10px 14px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 180px', minWidth: 0 }}>
+              <Leaf size={20} color="var(--primary)" style={{ flexShrink: 0 }} />
+              <select className="form-control" style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
                 <option value="all">Toutes les catégories</option>
                 {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
               </select>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Droplets size={20} color="#2196F3" />
-              <select className="form-control" style={{ width: 'auto', minWidth: '200px', padding: '10px 14px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }} value={waterFilter} onChange={(e) => setWaterFilter(e.target.value)}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 180px', minWidth: 0 }}>
+              <Droplets size={20} color="#2196F3" style={{ flexShrink: 0 }} />
+              <select className="form-control" style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }} value={waterFilter} onChange={(e) => setWaterFilter(e.target.value)}>
                 <option value="all">Tous besoins en eau</option>
                 <option value="faible">Faible (Résistant sécheresse)</option>
                 <option value="moyen">Moyen</option>
@@ -290,21 +290,26 @@ const Nursery = () => {
                         <Info size={16} style={{ marginTop: '2px', flexShrink: 0 }} /> <span><em>{plant.tips}</em></span>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '18px', gap: '8px' }}>
-                      <span style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-charcoal)', whiteSpace: 'nowrap' }}>
-                        {plant.price.toLocaleString('fr-FR')} FCFA
-                      </span>
-                      <div style={{ display: 'flex', gap: '8px' }}>
+                    <div style={{ marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-charcoal)' }}>
+                          {plant.price.toLocaleString('fr-FR')} FCFA
+                        </span>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 700, color: plant.stock < 20 ? '#D32F2F' : 'var(--primary)' }}>
+                          {plant.stock > 0 ? `${plant.stock} en stock` : 'Bientôt disponible'}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                         <button
                           className="btn btn-secondary"
-                          style={{ padding: '8px 12px', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.85rem' }}
+                          style={{ flex: '1 1 95px', padding: '9px 12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '0.85rem' }}
                           onClick={() => setSelectedPlant(plant)}
                         >
                           <Info size={14} /> Détails
                         </button>
                         <button
                           className="btn btn-primary"
-                          style={{ padding: '8px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}
+                          style={{ flex: '1 1 110px', padding: '9px 14px', borderRadius: 'var(--radius-full)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.85rem' }}
                           onClick={() => addToCart(plant, 'plant')}
                           disabled={plant.stock === 0}
                         >
@@ -312,9 +317,6 @@ const Nursery = () => {
                           {plant.stock > 0 ? 'Ajouter' : 'Rupture'}
                         </button>
                       </div>
-                    </div>
-                    <div style={{ textAlign: 'right', marginTop: '10px', fontSize: '0.82rem', fontWeight: 700, color: plant.stock < 20 ? '#D32F2F' : 'var(--text-muted)' }}>
-                      {plant.stock > 0 ? `${plant.stock} en stock` : 'Bientôt disponible'}
                     </div>
                   </div>
                 </div>

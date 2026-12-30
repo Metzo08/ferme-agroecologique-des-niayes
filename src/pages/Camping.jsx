@@ -204,7 +204,7 @@ const Camping = () => {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
                   <div>
                     <span style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent)' }}>
                       {spot.price.toLocaleString('fr-FR')} FCFA

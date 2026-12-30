@@ -225,7 +225,7 @@ const Shop = () => {
 
           {/* Grille Produits */}
           {filteredEquipment.length > 0 ? (
-            <div className="grid-4">
+            <div className="grid-3" style={{ gap: '28px' }}>
               {filteredEquipment.map(item => (
                 <div key={item.id} className="card hover-scale" style={{ display: 'flex', flexDirection: 'column', border: 'none', padding: 0, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
                   <div style={{ height: '220px', overflow: 'hidden', position: 'relative', backgroundColor: '#F5F5F5', cursor: 'pointer' }} onClick={() => setSelectedProduct(item)}>
@@ -257,22 +257,31 @@ const Shop = () => {
                     </span>
                     <h4 style={{ marginBottom: '10px', fontSize: '1.1rem', color: 'var(--text-charcoal)', lineHeight: '1.3', cursor: 'pointer' }} onClick={() => setSelectedProduct(item)}>{item.name}</h4>
                     <p style={{ fontSize: '0.88rem', marginBottom: '18px', flexGrow: 1, color: 'var(--text-muted)', lineHeight: 1.5 }}>{item.description}</p>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '16px', gap: '4px' }}>
-                      <span style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-charcoal)', whiteSpace: 'nowrap' }}>
-                        {item.price.toLocaleString('fr-FR')} FCFA
-                      </span>
-                      <div style={{ display: 'flex', gap: '6px' }}>
+                    <div style={{ marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-charcoal)' }}>
+                          {item.price.toLocaleString('fr-FR')} FCFA
+                        </span>
+                        {item.stock > 0 ? (
+                          <span style={{ fontSize: '0.78rem', color: 'var(--primary)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
+                            <CheckCircle size={12} /> {item.stock} en stock
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: '0.78rem', color: '#D32F2F', fontWeight: 600 }}>Rupture</span>
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                         <button
                           className="btn btn-secondary"
-                          style={{ padding: '8px 10px', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem' }}
+                          style={{ flex: '1 1 95px', padding: '9px 12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '0.84rem' }}
                           onClick={() => setSelectedProduct(item)}
                           title="Voir les détails"
                         >
-                          <Info size={14} /> Details
+                          <Info size={14} /> Détails
                         </button>
                         <button
                           className="btn btn-primary"
-                          style={{ padding: '8px 12px', borderRadius: 'var(--radius-full)', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem' }}
+                          style={{ flex: '1 1 110px', padding: '9px 14px', borderRadius: 'var(--radius-full)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '0.84rem' }}
                           onClick={() => addToCart(item, 'equipment')}
                           disabled={item.stock === 0}
                           title="Ajouter au panier"
@@ -282,13 +291,6 @@ const Shop = () => {
                         </button>
                       </div>
                     </div>
-                    {item.stock > 0 ? (
-                      <span style={{ fontSize: '0.8rem', color: 'var(--primary)', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-                        <CheckCircle size={12} /> {item.stock} en stock
-                      </span>
-                    ) : (
-                      <span style={{ fontSize: '0.8rem', color: '#D32F2F', marginTop: '8px', fontWeight: 600 }}>Rupture de stock</span>
-                    )}
                   </div>
                 </div>
               ))}
