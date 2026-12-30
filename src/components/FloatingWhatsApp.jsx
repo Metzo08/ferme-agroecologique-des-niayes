@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
 
 const FloatingWhatsApp = () => {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/admin')) return null;
 
   return (
     <div style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 990, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px' }}>

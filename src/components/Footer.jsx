@@ -137,7 +137,7 @@ const Footer = () => {
               Sen-E-Carte
             </a>.
           </p>
-          <div style={{ display: 'flex', gap: '16px' }}>
+          <div style={{ display: 'flex', gap: '16px', paddingRight: '68px' }}>
             <Link to="/mentions-legales" style={{ color: '#A0A0A0', fontSize: '0.82rem' }}>Mentions légales</Link>
             <Link to="/cgv" style={{ color: '#A0A0A0', fontSize: '0.82rem' }}>CGV</Link>
           </div>

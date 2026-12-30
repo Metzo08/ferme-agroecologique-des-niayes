@@ -47,14 +47,15 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <div style={{ display: 'none', gap: '24px', alignItems: 'center' }} className="desktop-nav">
+          <div style={{ gap: '14px', alignItems: 'center' }} className="desktop-nav">
             {navLinks.map((link) => (
               <Link 
                 key={link.path} 
                 to={link.path}
                 style={{ 
                   fontWeight: 600, 
-                  fontSize: '0.95rem',
+                  fontSize: '0.86rem',
+                  whiteSpace: 'nowrap',
                   color: location.pathname === link.path ? 'var(--primary)' : 'var(--text-charcoal)',
                   borderBottom: location.pathname === link.path ? '2px solid var(--primary)' : '2px solid transparent',
                   paddingBottom: '4px'
@@ -161,13 +162,15 @@ const Navbar = () => {
         </div>
       )}
 
-      {/* Basic Responsive CSS embedded for brevity in this specific component */}
+      {/* Responsive CSS pour affichage desktop vs mobile */}
       <style>{`
-        @media (min-width: 992px) {
+        @media (min-width: 1120px) {
+          .desktop-nav { display: flex !important; }
           .mobile-nav-toggle { display: none !important; }
         }
-        @media (max-width: 991px) {
+        @media (max-width: 1119px) {
           .desktop-nav { display: none !important; }
+          .mobile-nav-toggle { display: flex !important; }
         }
       `}</style>
     </nav>

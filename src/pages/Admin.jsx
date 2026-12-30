@@ -544,6 +544,7 @@ const Admin = () => {
   if (!isLoggedIn) {
     return (
       <div className="section" style={{ backgroundColor: '#F5F7FA', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <SEO title="Connexion Administration" description="Accès sécurisé à l'espace d'administration de la Ferme Agroécologique des Niayes." />
         <div className="card" style={{ maxWidth: '400px', width: '100%', padding: '40px', textAlign: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
           <LayoutDashboard size={48} color="var(--primary)" style={{ marginBottom: '20px' }} />
           <h1 style={{ marginBottom: '20px' }}>Accès Admin</h1>
@@ -581,124 +582,113 @@ const Admin = () => {
 
   return (
     <div className="section" style={{ backgroundColor: '#F5F7FA', minHeight: '100vh', paddingBottom: '80px' }}>
+      <SEO title="Espace Administration" description="Tableau de bord d'administration de la Ferme Agroécologique des Niayes." />
       <div className="container">
 
-        {/* En-tête admin */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '40px', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <LayoutDashboard size={32} color="var(--text-charcoal)" />
-            <h1 style={{ margin: 0, color: 'var(--text-charcoal)', fontSize: 'clamp(1.8rem, 4vw, 2.4rem)' }}>Espace administration</h1>
+        {/* En-tête admin épuré (ligne 1 : identité & actions rapides) */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '20px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div style={{ width: '48px', height: '48px', borderRadius: '14px', backgroundColor: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <LayoutDashboard size={24} />
+            </div>
+            <div>
+              <h1 style={{ margin: 0, color: 'var(--text-charcoal)', fontSize: 'clamp(1.4rem, 3vw, 2rem)', lineHeight: 1.15 }}>Espace administration</h1>
+              {adminProfile?.email && (
+                <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                  Connecté : <strong>{adminProfile.email}</strong>{' '}
+                  <span className="badge" style={{ backgroundColor: '#E8F5E9', color: 'var(--primary)', marginLeft: '6px', fontSize: '0.72rem' }}>
+                    {adminProfile.role || 'super_admin'}
+                  </span>
+                </p>
+              )}
+            </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-             <button
-              onClick={handleLogout}
-              style={{
-                backgroundColor: 'var(--white)', color: 'var(--text-charcoal)',
-                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
-              }}
-            >
-              <LogOut size={18} /> Déconnexion
-            </button>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
             <button
               onClick={handleExport}
               style={{
                 backgroundColor: 'var(--primary)', color: 'white',
-                border: 'none', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
-                boxShadow: '0 4px 12px rgba(21,101,192,0.2)'
+                border: 'none', borderRadius: '10px', padding: '9px 14px',
+                fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px'
               }}
             >
-              <Download size={18} /> Exporter le catalogue
+              <Download size={16} /> Exporter
             </button>
+            <button
+              onClick={() => {
+                if (window.confirm("Voulez-vous vider le cache et actualiser la plateforme ? Cela affichera toutes les corrections d'images et données immédiatement.")) {
+                  localStorage.clear();
+                  window.location.reload();
+                }
+              }}
+              style={{
+                backgroundColor: '#FFF3E0', color: '#E65100',
+                border: '1px solid #FFCC80', borderRadius: '10px', padding: '9px 14px',
+                fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px'
+              }}
+            >
+              <RefreshCw size={16} /> Vider le cache
+            </button>
+            <button
+              onClick={handleLogout}
+              style={{
+                backgroundColor: 'white', color: '#D32F2F',
+                border: '1px solid #FFCDD2', borderRadius: '10px', padding: '9px 14px',
+                fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px'
+              }}
+            >
+              <LogOut size={16} /> Déconnexion
+            </button>
+          </div>
+        </div>
+
+        {/* Barre d'onglets principaux */}
+        <div className="card" style={{ padding: '12px 16px', marginBottom: '24px', border: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button
               onClick={() => setActiveTab('dashboard')}
               style={{
-                backgroundColor: activeTab === 'dashboard' ? 'var(--text-charcoal)' : 'white',
+                backgroundColor: activeTab === 'dashboard' ? 'var(--text-charcoal)' : '#F8FAFC',
                 color: activeTab === 'dashboard' ? 'white' : 'var(--text-charcoal)',
-                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+                border: '1px solid var(--border-color)', borderRadius: '9px', padding: '9px 16px',
+                fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '7px'
               }}
             >
-              <LayoutDashboard size={18} /> Tableau de bord
+              <LayoutDashboard size={16} /> Tableau de bord
             </button>
             <button
               onClick={() => setActiveTab('manage')}
               style={{
-                backgroundColor: activeTab === 'manage' ? '#2E7D32' : 'white',
+                backgroundColor: activeTab === 'manage' ? '#2E7D32' : '#F8FAFC',
                 color: activeTab === 'manage' ? 'white' : 'var(--text-charcoal)',
-                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+                border: '1px solid var(--border-color)', borderRadius: '9px', padding: '9px 16px',
+                fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '7px'
               }}
             >
-              <Sliders size={18} /> Gérer le catalogue
-            </button>
-            <button
-              onClick={() => setActiveTab('product')}
-              style={{
-                backgroundColor: activeTab === 'product' ? 'var(--primary)' : 'white',
-                color: activeTab === 'product' ? 'white' : 'var(--text-charcoal)',
-                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
-              }}
-            >
-              <PlusCircle size={18} /> Ajouter un produit
-            </button>
-            <button
-              onClick={() => setActiveTab('training')}
-              style={{
-                backgroundColor: activeTab === 'training' ? '#E65100' : 'white',
-                color: activeTab === 'training' ? 'white' : 'var(--text-charcoal)',
-                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
-              }}
-            >
-              <PlusCircle size={18} /> Ajouter formation
-            </button>
-            <button
-              onClick={() => setActiveTab('camping')}
-              style={{
-                backgroundColor: activeTab === 'camping' ? 'var(--accent)' : 'white',
-                color: activeTab === 'camping' ? 'white' : 'var(--text-charcoal)',
-                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
-              }}
-            >
-              <PlusCircle size={18} /> Ajouter camping
-            </button>
-            <button
-              onClick={() => setActiveTab('denree')}
-              style={{
-                backgroundColor: activeTab === 'denree' ? '#00838F' : 'white',
-                color: activeTab === 'denree' ? 'white' : 'var(--text-charcoal)',
-                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
-              }}
-            >
-              <ShoppingBag size={18} /> Ajouter une denrée
+              <Sliders size={16} /> Catalogue
             </button>
             <button
               onClick={() => { setActiveTab('content'); fillContent(contentCle); }}
               style={{
-                backgroundColor: activeTab === 'content' ? '#1565C0' : 'white',
+                backgroundColor: activeTab === 'content' ? '#1565C0' : '#F8FAFC',
                 color: activeTab === 'content' ? 'white' : 'var(--text-charcoal)',
-                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+                border: '1px solid var(--border-color)', borderRadius: '9px', padding: '9px 16px',
+                fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '7px'
               }}
             >
-              <Globe size={18} /> Contenus du site
+              <Globe size={16} /> Contenus (CMS)
             </button>
             <button
               onClick={() => { setActiveTab('notifications'); loadNotifications(); }}
               style={{
-                backgroundColor: activeTab === 'notifications' ? '#E65100' : 'white',
+                backgroundColor: activeTab === 'notifications' ? '#E65100' : '#F8FAFC',
                 color: activeTab === 'notifications' ? 'white' : 'var(--text-charcoal)',
-                border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', position: 'relative'
+                border: '1px solid var(--border-color)', borderRadius: '9px', padding: '9px 16px',
+                fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '7px'
               }}
             >
-              <Bell size={18} /> Notifications
+              <Bell size={16} /> Notifications
               {unreadNotifications > 0 && (
                 <span style={{ backgroundColor: '#D32F2F', color: 'white', borderRadius: '999px', padding: '1px 7px', fontSize: '0.72rem', fontWeight: 800 }}>
                   {unreadNotifications}
@@ -709,30 +699,65 @@ const Admin = () => {
               <button
                 onClick={handleOpenUsersTab}
                 style={{
-                  backgroundColor: activeTab === 'users' ? '#4A148C' : 'white',
+                  backgroundColor: activeTab === 'users' ? '#4A148C' : '#F8FAFC',
                   color: activeTab === 'users' ? 'white' : 'var(--text-charcoal)',
-                  border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 20px',
-                  fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+                  border: '1px solid var(--border-color)', borderRadius: '9px', padding: '9px 16px',
+                  fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '7px'
                 }}
               >
-                <Shield size={18} /> Utilisateurs
+                <Shield size={16} /> Utilisateurs
               </button>
             )}
+          </div>
+
+          {/* Barre secondaire : ajouts rapides au catalogue */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', paddingTop: '10px', borderTop: '1px solid var(--border-color)' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginRight: '4px' }}>
+              Ajouts rapides :
+            </span>
             <button
-              onClick={() => {
-                if (window.confirm("Voulez-vous vider le cache et actualiser la plateforme ? Cela affichera toutes les corrections d'images et données immédiatement.")) {
-                  localStorage.clear();
-                  window.location.reload();
-                }
-              }}
+              onClick={() => setActiveTab('product')}
               style={{
-                backgroundColor: '#D32F2F', color: 'white',
-                border: 'none', borderRadius: '8px', padding: '10px 20px',
-                fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
-                boxShadow: '0 4px 12px rgba(211,47,47,0.2)'
+                backgroundColor: activeTab === 'product' ? 'var(--primary)' : 'white',
+                color: activeTab === 'product' ? 'white' : 'var(--primary)',
+                border: '1px solid var(--primary)', borderRadius: '999px', padding: '6px 14px',
+                fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px'
               }}
             >
-              <RefreshCw size={18} /> Vider le cache & actualiser
+              <PlusCircle size={14} /> Produit / Plante
+            </button>
+            <button
+              onClick={() => setActiveTab('denree')}
+              style={{
+                backgroundColor: activeTab === 'denree' ? '#00838F' : 'white',
+                color: activeTab === 'denree' ? 'white' : '#00838F',
+                border: '1px solid #00838F', borderRadius: '999px', padding: '6px 14px',
+                fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px'
+              }}
+            >
+              <ShoppingBag size={14} /> Denrée Marché
+            </button>
+            <button
+              onClick={() => setActiveTab('training')}
+              style={{
+                backgroundColor: activeTab === 'training' ? '#E65100' : 'white',
+                color: activeTab === 'training' ? 'white' : '#E65100',
+                border: '1px solid #E65100', borderRadius: '999px', padding: '6px 14px',
+                fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px'
+              }}
+            >
+              <PlusCircle size={14} /> Formation
+            </button>
+            <button
+              onClick={() => setActiveTab('camping')}
+              style={{
+                backgroundColor: activeTab === 'camping' ? 'var(--accent)' : 'white',
+                color: activeTab === 'camping' ? 'white' : 'var(--accent)',
+                border: '1px solid var(--accent)', borderRadius: '999px', padding: '6px 14px',
+                fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px'
+              }}
+            >
+              <PlusCircle size={14} /> Emplacement camping
             </button>
           </div>
         </div>
@@ -2515,10 +2540,10 @@ const Admin = () => {
             <h2 style={{ margin: '0 0 20px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-charcoal)' }}>
               <Shield size={22} color="#4A148C" /> Comptes administrateurs
             </h2>
-            <form onSubmit={handleCreateAdminUser} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '28px', padding: '20px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid var(--border-color)' }}>
-              <input className="form-control" placeholder="Nom complet" required value={newUserForm.nom} onChange={(e) => setNewUserForm((f) => ({ ...f, nom: e.target.value }))} />
-              <input className="form-control" type="email" placeholder="Email" required value={newUserForm.email} onChange={(e) => setNewUserForm((f) => ({ ...f, email: e.target.value }))} />
-              <input className="form-control" type="password" minLength={8} placeholder="Mot de passe (8+ car.)" required value={newUserForm.password} onChange={(e) => setNewUserForm((f) => ({ ...f, password: e.target.value }))} />
+            <form onSubmit={handleCreateAdminUser} autoComplete="off" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '28px', padding: '20px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid var(--border-color)' }}>
+              <input className="form-control" name="new_admin_name" autoComplete="off" placeholder="Nom complet" required value={newUserForm.nom} onChange={(e) => setNewUserForm((f) => ({ ...f, nom: e.target.value }))} />
+              <input className="form-control" name="new_admin_email" autoComplete="off" type="email" placeholder="Nouvel email admin" required value={newUserForm.email} onChange={(e) => setNewUserForm((f) => ({ ...f, email: e.target.value }))} />
+              <input className="form-control" name="new_admin_pass" autoComplete="new-password" type="password" minLength={8} placeholder="Mot de passe (8+ car.)" required value={newUserForm.password} onChange={(e) => setNewUserForm((f) => ({ ...f, password: e.target.value }))} />
               <select className="form-control" value={newUserForm.role} onChange={(e) => setNewUserForm((f) => ({ ...f, role: e.target.value }))}>
                 <option value="editeur">Éditeur</option>
                 <option value="lecteur">Lecteur</option>

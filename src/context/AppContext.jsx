@@ -1,5 +1,31 @@
 import React, { createContext, useState, useEffect, useRef, useCallback } from 'react';
 import api, { getAdminToken, getAdminProfile, setAdminToken } from '../services/api';
+import { mediaUrl } from '../utils/mediaUrl';
+
+const normalizeItemMedia = (item) => {
+  if (!item || typeof item !== 'object') return item;
+  const next = { ...item };
+  if (typeof next.image === 'string' && next.image) {
+    next.image = mediaUrl(next.image);
+  }
+  if (Array.isArray(next.gallery)) {
+    next.gallery = next.gallery.map((g) => (typeof g === 'string' && g ? mediaUrl(g) : g));
+  }
+  return next;
+};
+
+const normalizeListMedia = (list) => (Array.isArray(list) ? list.map(normalizeItemMedia) : []);
+
+const normalizeContentMedia = (content) => {
+  if (!content || typeof content !== 'object') return {};
+  const out = {};
+  for (const [k, v] of Object.entries(content)) {
+    out[k] = v && typeof v === 'object' && typeof v.image === 'string' && v.image
+      ? { ...v, image: mediaUrl(v.image) }
+      : v;
+  }
+  return out;
+};
 
 export const AppContext = createContext();
 
@@ -37,13 +63,13 @@ const loadCache = (key, fallback) => {
   try {
     const raw = localStorage.getItem(key);
     // Aucun cache : on utilise les données de secours (premier chargement hors ligne).
-    if (raw === null) return fallback;
+    if (raw === null) return normalizeListMedia(fallback);
     const parsed = JSON.parse(raw);
     // Un tableau vide est une information valide (catalogue volontairement vidé
     // par l'admin) : on ne doit PAS réinjecter les données de secours.
-    return Array.isArray(parsed) ? parsed : fallback;
+    return Array.isArray(parsed) ? normalizeListMedia(parsed) : normalizeListMedia(fallback);
   } catch {
-    return fallback;
+    return normalizeListMedia(fallback);
   }
 };
 
@@ -82,11 +108,11 @@ export const AppProvider = ({ children }) => {
         api.campingSpots.fetchAll(),
         api.denrees.fetchAll(),
       ]);
-      if (results[0].status === 'fulfilled') setPlants(results[0].value);
-      if (results[1].status === 'fulfilled') setEquipment(results[1].value);
-      if (results[2].status === 'fulfilled') setTrainings(results[2].value);
-      if (results[3].status === 'fulfilled') setCampingSpots(results[3].value);
-      if (results[4].status === 'fulfilled') setDenrees(results[4].value);
+      if (results[0].status === 'fulfilled') setPlants(normalizeListMedia(results[0].value));
+      if (results[1].status === 'fulfilled') setEquipment(normalizeListMedia(results[1].value));
+      if (results[2].status === 'fulfilled') setTrainings(normalizeListMedia(results[2].value));
+      if (results[3].status === 'fulfilled') setCampingSpots(normalizeListMedia(results[3].value));
+      if (results[4].status === 'fulfilled') setDenrees(normalizeListMedia(results[4].value));
       return results.slice(0, 4).every((r) => r.status === 'fulfilled');
     } finally {
       syncingRef.current = false;
@@ -277,7 +303,7 @@ export const AppProvider = ({ children }) => {
   const [siteContent, setSiteContent] = useState(() => {
     try {
       const parsed = JSON.parse(localStorage.getItem('niayes_content') || 'null');
-      return parsed && typeof parsed === 'object' ? parsed : {};
+      return parsed && typeof parsed === 'object' ? normalizeContentMedia(parsed) : {};
     } catch {
       return {};
     }
@@ -287,8 +313,9 @@ export const AppProvider = ({ children }) => {
     try {
       const content = await api.content.fetchAll();
       if (content && typeof content === 'object') {
-        setSiteContent(content);
-        localStorage.setItem('niayes_content', JSON.stringify(content));
+        const normalized = normalizeContentMedia(content);
+        setSiteContent(normalized);
+        localStorage.setItem('niayes_content', JSON.stringify(normalized));
       }
     } catch {
       // cache local conservé
@@ -404,8 +431,9 @@ export const AppProvider = ({ children }) => {
     let active = true;
     api.content.fetchAll().then((content) => {
       if (active && content && typeof content === 'object') {
-        setSiteContent(content);
-        localStorage.setItem('niayes_content', JSON.stringify(content));
+        const normalized = normalizeContentMedia(content);
+        setSiteContent(normalized);
+        localStorage.setItem('niayes_content', JSON.stringify(normalized));
       }
     }).catch(() => {});
     return () => { active = false; };
