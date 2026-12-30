@@ -44,7 +44,7 @@ const Pisciculture = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
-      <SEO title="Pisciculture & Aquaponie" description="Découvrez nos systèmes intégrés de pisciculture et aquaponie. Élevage de poissons et culture de plantes en symbiose." keywords="pisciculture Sénégal, aquaponie, élevage de poissons, agriculture circulaire" />
+      <SEO title="Pisciculture & Aquaponie au Sénégal" description="Découvrez nos systèmes intégrés de pisciculture (tilapia) et d’aquaponie aux Fermes des Niayes. Élevage de poissons et cultures bio en symbiose." keywords="pisciculture Sénégal, aquaponie Sénégal, élevage tilapia Mboro, agriculture circulaire Niayes" image="/images/aquaponics.webp" />
       
       {/* Hero Section dédiée à la Pisciculture (modifiable via l'admin → Contenus du site) */}
       <PageHero

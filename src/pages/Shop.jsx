@@ -54,7 +54,7 @@ const Shop = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
-      <SEO title="Boutique & Équipements" description="Vente de matériel agricole, engrais organiques, compost, biochar et systèmes d’irrigation pour l’agriculture écologique au Sénégal." keywords="matériel agricole Sénégal, engrais bio, compost, biochar, irrigation, outillage" />
+      <SEO title="Boutique Agricole & Intrants Bio" description="Compost organique des Niayes, biochar activé, ruches kényanes, kits d’irrigation goutte-à-goutte solaire, miel pur et cosmétiques bio au Sénégal." keywords="matériel agricole Sénégal, compost organique Dakar Thiès, biochar Sénégal, kit irrigation solaire, ruche kényane, engrais bio Sénégal" image="/images/compost.webp" />
 
       {/* ─── HERO SECTION (modifiable via l'admin → Contenus du site) ─── */}
       <PageHero

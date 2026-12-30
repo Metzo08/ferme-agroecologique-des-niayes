@@ -1,5 +1,19 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /cart
+Disallow: /mon-compte
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /mon-compte
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /mon-compte
 
 Sitemap: https://fermesdesniayes.com/sitemap.xml

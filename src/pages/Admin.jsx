@@ -544,7 +544,7 @@ const Admin = () => {
   if (!isLoggedIn) {
     return (
       <div className="section" style={{ backgroundColor: '#F5F7FA', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <SEO title="Connexion Administration" description="Accès sécurisé à l'espace d'administration de la Ferme Agroécologique des Niayes." />
+        <SEO title="Connexion Administration" description="Accès sécurisé à l'espace d'administration de la Ferme Agroécologique des Niayes." noIndex />
         <div className="card" style={{ maxWidth: '400px', width: '100%', padding: '40px', textAlign: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
           <LayoutDashboard size={48} color="var(--primary)" style={{ marginBottom: '20px' }} />
           <h1 style={{ marginBottom: '20px' }}>Accès Admin</h1>
@@ -582,7 +582,7 @@ const Admin = () => {
 
   return (
     <div className="section" style={{ backgroundColor: '#F5F7FA', minHeight: '100vh', paddingBottom: '80px' }}>
-      <SEO title="Espace Administration" description="Tableau de bord d'administration de la Ferme Agroécologique des Niayes." />
+      <SEO title="Espace Administration" description="Tableau de bord d'administration de la Ferme Agroécologique des Niayes." noIndex />
       <div className="container">
 
         {/* En-tête admin épuré (ligne 1 : identité & actions rapides) */}
@@ -2536,7 +2536,7 @@ const Admin = () => {
 
         {activeTab === 'users' && (
           <div className="card animate-fade" style={{ border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', padding: '32px' }}>
-            <SEO title="Administration — Utilisateurs" description="Gestion des comptes administrateurs." />
+            <SEO title="Administration — Utilisateurs" description="Gestion des comptes administrateurs." noIndex />
             <h2 style={{ margin: '0 0 20px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-charcoal)' }}>
               <Shield size={22} color="#4A148C" /> Comptes administrateurs
             </h2>

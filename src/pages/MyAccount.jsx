@@ -153,7 +153,7 @@ const MyAccount = () => {
 
   return (
     <div className="section" style={{ backgroundColor: '#F5F7FA', minHeight: '80vh', paddingBottom: '80px' }}>
-      <SEO title="Mon compte" description="Connectez-vous pour suivre vos commandes passées à la Ferme Agroécologique des Niayes." />
+      <SEO title="Mon compte" description="Connectez-vous pour suivre vos commandes passées à la Ferme Agroécologique des Niayes." noIndex />
       <div className="container" style={{ maxWidth: '900px' }}>
         {accountForm}
         <div style={{ marginTop: '24px' }}>{ordersTable}</div>

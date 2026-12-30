@@ -76,7 +76,7 @@ const Cart = () => {
   if (cart.length === 0 && !successMessage) {
     return (
       <div className="section container text-center" style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <SEO title="Panier" description="Consultez votre panier et validez vos commandes de plants, denrées fraîches et équipements agricoles." />
+        <SEO title="Panier" description="Consultez votre panier et validez vos commandes de plants, denrées fraîches et équipements agricoles." noIndex />
         <div style={{ width: '80px', height: '80px', backgroundColor: 'var(--bg-sand)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
           <ShoppingBag size={40} color="var(--text-muted)" />
         </div>
@@ -93,7 +93,7 @@ const Cart = () => {
 
   return (
     <div className="section" style={{ backgroundColor: '#F9F9F9', minHeight: '100vh' }}>
-      <SEO title="Votre Panier" description="Finalisez votre commande à la Ferme Agroécologique des Niayes avec paiement Mobile Money (Wave, Orange Money, Free Money)." />
+      <SEO title="Votre Panier" description="Finalisez votre commande à la Ferme Agroécologique des Niayes avec paiement Mobile Money (Wave, Orange Money, Free Money)." noIndex />
       <div className="container">
 
         <h1 style={{ marginBottom: '40px', color: 'var(--text-charcoal)' }}>Votre Panier</h1>

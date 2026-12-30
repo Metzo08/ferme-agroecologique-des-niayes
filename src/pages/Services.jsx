@@ -82,7 +82,24 @@ const Services = () => {
 
   return (
     <div>
-      <SEO title="Aménagements & Services" description="Services d’aménagement d’espaces verts, paysagisme, création de jardins écologiques et agroforesterie pour particuliers et professionnels." keywords="aménagement espace vert Sénégal, paysagiste, création jardin, agroforesterie" />
+      <SEO
+        title="Aménagements Paysagers & Services Agroécologiques"
+        description="Services d’aménagement d’espaces verts, paysagisme écologique, création de jardins nourriciers, irrigation goutte-à-goutte et agroforesterie au Sénégal (Dakar, Thiès, Petite-Côte)."
+        keywords="aménagement espace vert Sénégal, paysagiste Dakar Thiès, création jardin écologique, agroforesterie Sénégal, installation irrigation goutte à goutte"
+        image="/images/construction.webp"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          serviceType: 'Aménagement paysager écologique & Agroforesterie',
+          provider: {
+            '@type': 'Organization',
+            name: 'Ferme Agroécologique des Niayes',
+            url: 'https://fermesdesniayes.com/',
+          },
+          areaServed: { '@type': 'Country', name: 'Sénégal' },
+          description: 'Conception de jardins agroécologiques, reboisement, installation d’irrigation solaire et accompagnement technique pour particuliers, entreprises et collectivités au Sénégal.',
+        }}
+      />
 
       {/* ── Hero modifiable via le CMS (Admin → Contenus du site) ── */}
       <PageHero

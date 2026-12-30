@@ -73,7 +73,7 @@ const Nursery = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
-      <SEO title="Pépinière" description="Achetez nos plantes aromatiques, médicinales, fruitières et ornementales bio cultivées au Sénégal. Qualité garantie pour vos aménagements verts." keywords="pépinière bio Sénégal, vente plantes, Moringa, Menthe, agroécologie" />
+      <SEO title="Pépinière Bio au Sénégal" description="Achetez nos plantes aromatiques, médicinales, fruitières greffées et ornementales bio cultivées à Mboro et Ngaparou (Moringa, Menthe poivrée, Manguiers Kent, Citronniers). Livraison Sénégal." keywords="pépinière bio Sénégal, vente plantes Dakar Thiès, Moringa Nébédaye, Menthe poivrée, manguier greffé Sénégal, agroécologie Niayes" image="/images/menthe_poivree.webp" />
 
       {/* ─── HERO SECTION (contenu modifiable via le CMS) ─── */}
       <PageHero

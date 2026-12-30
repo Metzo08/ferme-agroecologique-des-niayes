@@ -81,7 +81,7 @@ const Trainings = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
-      <SEO title="Formations Pratiques" description="Participez à nos formations en permaculture, gestion de pépinière, greffage et irrigation solaire. Apprenez l’agroécologie." keywords="formation permaculture Sénégal, formation agricole, greffage, irrigation solaire" />
+      <SEO title="Formations Pratiques en Permaculture & Agroécologie" description="Participez à nos formations pratiques certifiantes au Sénégal (Mboro & Ngaparou) : permaculture sahélienne, gestion de pépinière, greffage et irrigation solaire." keywords="formation permaculture Sénégal, formation agricole Mboro Ngaparou, greffage fruitier, irrigation solaire Sénégal, stage agroécologie" image="/images/training.webp" />
 
       {/* ─── HERO SECTION (contenu modifiable via le CMS) ─── */}
       <PageHero

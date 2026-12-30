@@ -54,7 +54,7 @@ const Partnership = () => {
 
   return (
     <div className="page-transition">
-      <SEO title="Partenariat" description="Devenez partenaire de la Ferme Agroécologique des Niayes. Opportunités d’investissement, collaborations B2B et projets durables." keywords="partenariat agricole, investissement agroécologie, collaboration B2B, RSE Sénégal" />
+      <SEO title="Partenariat Agricole, RSE & Foncier au Sénégal" description="Devenez partenaire de la Ferme Agroécologique des Niayes : collaborations B2B, programmes RSE, ONG, reboisement et projets agricoles durables au Sénégal." keywords="partenariat agricole Sénégal, RSE agroécologie, investissement agricole Niayes, collaboration ONG Sénégal" image="/images/land.webp" />
 
       {/* ===== Hero Section — contenu modifiable via le CMS (image/vidéo/texte) ===== */}
       <PageHero

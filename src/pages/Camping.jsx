@@ -80,7 +80,28 @@ const Camping = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--bg-sand)' }}>
-      <SEO title="Séjours Nature & Camping" description="Réservez votre séjour éco-touristique dans nos campings nature. Tentes sahariennes, emplacements sous les eucalyptus et éco-campements." keywords="camping Sénégal, éco-tourisme, hébergement nature, tente saharienne, Mboro" />
+      <SEO
+        title="Séjours Nature & Éco-Camping au Sénégal"
+        description="Réservez votre séjour éco-touristique dans nos campings nature à Mboro (Niayes) et Ngaparou (Petite-Côte). Tentes sahariennes équipées, emplacements sous les eucalyptus et éco-campements 100 % solaires."
+        keywords="camping Sénégal, éco-camping Mboro, camping Ngaparou, éco-tourisme Sénégal, hébergement nature Petite-Côte, tente saharienne Sénégal"
+        image="/images/camping_tente.webp"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'Campground',
+          name: 'Éco-Campings Ferme Agroécologique des Niayes',
+          description: 'Séjours nature et éco-campings aménagés, sécurisés 24h/24 et alimentés à l’énergie solaire à Mboro (Khondio) et Ngaparou (Petite-Côte, Sénégal).',
+          url: 'https://fermesdesniayes.com/camping',
+          image: 'https://fermesdesniayes.com/images/camping_tente.webp',
+          telephone: '+221779167297',
+          priceRange: '7500 - 25000 XOF',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Mboro & Ngaparou',
+            addressRegion: 'Thiès',
+            addressCountry: 'SN',
+          },
+        }}
+      />
 
       {/* Hero Section Camping — contenu modifiable via le CMS */}
       <PageHero

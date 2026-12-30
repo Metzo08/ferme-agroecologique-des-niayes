@@ -8,7 +8,7 @@ const NotFound = () => {
 
   return (
     <div className="section container text-center" style={{ minHeight: '65vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-      <SEO title="Page introuvable" description="La page demandée n'existe pas ou a été déplacée." />
+      <SEO title="Page introuvable" description="La page demandée n'existe pas ou a été déplacée." noIndex />
       <div style={{
         fontSize: 'clamp(5rem, 16vw, 9rem)', fontWeight: 800, lineHeight: 1,
         background: 'linear-gradient(135deg, var(--primary), #2E7D32)',

@@ -1,17 +1,136 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fermesdesniayes.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://fermesdesniayes.com/farms</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://fermesdesniayes.com/nursery</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://fermesdesniayes.com/shop</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://fermesdesniayes.com/marche</loc><changefreq>daily</changefreq><priority>0.95</priority></url>
-  <url><loc>https://fermesdesniayes.com/camping</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://fermesdesniayes.com/trainings</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://fermesdesniayes.com/services</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://fermesdesniayes.com/pisciculture</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://fermesdesniayes.com/apiculture</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://fermesdesniayes.com/transformation</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://fermesdesniayes.com/partenariat</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://fermesdesniayes.com/mentions-legales</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://fermesdesniayes.com/cgv</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://fermesdesniayes.com/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/ferme_1.webp</image:loc>
+      <image:title>Ferme Agroécologique des Niayes — Mboro et Ngaparou, Sénégal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/farms</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/ferme_2.webp</image:loc>
+      <image:title>Nos fermes agroécologiques à Mboro (Khondio) et Ngaparou</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/nursery</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/menthe_poivree.webp</image:loc>
+      <image:title>Pépinière agroécologique bio des Niayes — Plantes aromatiques et fruitières</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/shop</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/compost.webp</image:loc>
+      <image:title>Boutique agricole des Niayes — Compost, biochar, ruches et irrigation</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/marche</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/garden.webp</image:loc>
+      <image:title>Le Marché des Niayes — Légumes bio, tilapia frais et miel pur du Sénégal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/camping</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/camping_tente.webp</image:loc>
+      <image:title>Séjours nature et éco-camping à Mboro et Ngaparou, Sénégal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/trainings</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/training.webp</image:loc>
+      <image:title>Formations pratiques en permaculture, pépinière et irrigation solaire au Sénégal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/services</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/construction.webp</image:loc>
+      <image:title>Aménagement d'espaces verts, paysagisme et agroforesterie au Sénégal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/pisciculture</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/aquaponics.webp</image:loc>
+      <image:title>Pisciculture et aquaponie intégrée aux Fermes des Niayes</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/apiculture</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/beehives.webp</image:loc>
+      <image:title>Apiculture écologique et miel bio des Niayes</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/transformation</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/oil.webp</image:loc>
+      <image:title>Produits transformés bio : huiles, savons et jus naturels du Sénégal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/partenariat</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://fermesdesniayes.com/images/land.webp</image:loc>
+      <image:title>Partenariat agricole, RSE et investissement foncier au Sénégal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/mentions-legales</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://fermesdesniayes.com/cgv</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>

@@ -39,7 +39,7 @@ const Apiculture = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--bg-sand)', minHeight: '100vh', paddingBottom: '80px' }}>
-      <SEO title="Apiculture" description="Production de miel bio et services de pollinisation. Découvrez nos ruches écologiques et nos produits de la ruche de haute qualité." keywords="apiculture Sénégal, miel bio, ruche écologique, pollinisation" />
+      <SEO title="Apiculture & Miel Pur des Niayes" description="Production de miel pur bio extrait à froid, ruches kényanes écologiques et pollinisation naturelle à Mboro et Ngaparou au Sénégal." keywords="apiculture Sénégal, miel bio Sénégal, miel des Niayes, ruche kényane écologique, pollinisation" image="/images/beehives.webp" />
       
       {/* Hero Section Apiculture (modifiable via l'admin → Contenus du site) */}
       <PageHero

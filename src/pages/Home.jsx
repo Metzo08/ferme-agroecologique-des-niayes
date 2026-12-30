@@ -27,7 +27,58 @@ const Home = () => {
 
   return (
     <div>
-      <SEO title="Accueil" description="Découvrez la Ferme Agroécologique des Niayes : pépinière bio, vente de plantes, matériel agricole, formations pratiques et éco-camping au Sénégal." keywords="ferme agroécologique, Niayes, Sénégal, Mboro, Ngaparou, pépinière, éco-camping" />
+      <SEO
+        title="Accueil"
+        description="Ferme Agroécologique des Niayes (Mboro & Ngaparou, Sénégal) : pépinière certifiée bio, vente de plantes, compost, biochar, marché frais, formations en permaculture, éco-camping et paysagisme."
+        keywords="ferme agroécologique Sénégal, Niayes, Mboro, Ngaparou, pépinière bio Sénégal, compost organique, formation permaculture Sénégal, éco-camping Sénégal"
+        image="/images/ferme_1.webp"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Où se situent les Fermes Agroécologiques des Niayes au Sénégal ?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Nous disposons de deux fermes au Sénégal : à Mboro (Village de Khondio, zone des Niayes, région de Thiès) et à Ngaparou (Route de la Somone, Petite-Côte).',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Quels types de plantes et produits propose la pépinière bio ?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Nous produisons des plantes aromatiques et médicinales (Menthe poivrée, Moringa Oleifera / Nébédaye, Aloe Vera, Lavande, Romarin), des arbres fruitiers greffés (Manguier Kent, Citronnier Gallet), du compost organique, du biochar, du miel pur et des kits d’irrigation.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Comment commander et payer en ligne depuis Dakar, Thiès ou la Petite-Côte ?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Vous pouvez commander directement sur fermesdesniayes.com et régler par Mobile Money (Wave, Orange Money, Free Money) ou à la livraison, avec livraison à Dakar, Thiès, Mbour et retrait sur nos fermes.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Proposez-vous des formations pratiques en permaculture et agroécologie au Sénégal ?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Oui, nous organisons des sessions terrain certifiantes de 2 à 3 jours à Mboro et Ngaparou en permaculture sahélienne, gestion de pépinière et greffage, ainsi qu’en irrigation solaire.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Peut-on dormir en éco-camping sur vos fermes de Mboro et Ngaparou ?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Oui, nos sites proposent des emplacements sous les eucalyptus, des éco-campements collectifs et des tentes sahariennes équipées, avec gardiennage 24h/24 et éclairage 100 % solaire.',
+              },
+            },
+          ],
+        }}
+      />
       {/* Bannière Héroïque */}
       <section style={{ 
         position: 'relative', 

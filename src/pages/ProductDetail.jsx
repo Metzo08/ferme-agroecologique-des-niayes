@@ -1,6 +1,5 @@
 import { useContext, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import SEO from '../components/SEO';
 import { AppContext } from '../context/AppContext';
 import { mediaUrl } from '../utils/mediaUrl';
@@ -32,7 +31,7 @@ const ProductDetail = () => {
   if (!meta || !item) {
     return (
       <div className="section container text-center" style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <SEO title="Fiche introuvable" description="Ce produit ou cette formation n'est plus disponible." />
+        <SEO title="Fiche introuvable" description="Ce produit ou cette formation n'est plus disponible." noIndex />
         <h2>Élément introuvable</h2>
         <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>Ce produit ou cette formation a peut-être été retiré du catalogue.</p>
         <Link to="/" className="btn btn-primary">Retour à l&apos;accueil</Link>
@@ -79,10 +78,18 @@ const ProductDetail = () => {
 
   return (
     <div className="section" style={{ backgroundColor: 'var(--bg-sand)', minHeight: '80vh', paddingBottom: '80px' }}>
-      <SEO title={`${title} — ${meta.label}`} description={item.description || `${title} disponible à la Ferme Agroécologique des Niayes.`} />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
+      <SEO
+        title={`${title} — ${meta.label}`}
+        description={item.description || `${title} disponible à la Ferme Agroécologique des Niayes au Sénégal.`}
+        image={mainImg}
+        type={isTraining ? 'website' : 'product'}
+        breadcrumbs={[
+          { name: 'Accueil', url: '/' },
+          { name: meta.label, url: meta.backTo },
+          { name: title, url: `/produit/${type}/${id}` },
+        ]}
+        structuredData={jsonLd}
+      />
 
       <div className="container" style={{ maxWidth: '1040px' }}>
         <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>

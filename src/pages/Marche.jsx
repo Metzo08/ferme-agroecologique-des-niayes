@@ -66,6 +66,7 @@ const Marche = () => {
         title="Le Marché des Niayes — Denrées alimentaires fraîches"
         description="Achetez en ligne les denrées alimentaires fraîches des Fermes des Niayes : légumes bio, viandes et volailles élevées en plein air, poissons de nos étangs, fruits de saison et miel pur du Sénégal."
         keywords="marché Sénégal, légumes bio Niayes, viande fermière, tilapia frais, miel pur, denrées alimentaires Mboro, circuit court"
+        image="/images/garden.webp"
       />
 
       {/* ─── HERO (modifiable depuis l'admin → Contenus du site) ─── */}
